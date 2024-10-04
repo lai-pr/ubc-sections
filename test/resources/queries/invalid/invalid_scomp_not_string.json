@@ -1,0 +1,18 @@
+{
+	"title": "Query scomparison not using string",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_id": 1249
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_id",
+				"sections-cp_audit"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

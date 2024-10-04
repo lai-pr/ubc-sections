@@ -1,0 +1,19 @@
+{
+	"title": "Query with **inputstring**",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_dept": "**c**"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_dept",
+				"sections-cp_id",
+				"sections-cp_avg"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

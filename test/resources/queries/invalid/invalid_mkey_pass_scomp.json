@@ -1,0 +1,18 @@
+{
+	"title": "Query using mkey pass for scomparison",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_pass": "200"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_pass",
+				"sections-cp_dept"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

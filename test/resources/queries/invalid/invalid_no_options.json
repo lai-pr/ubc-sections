@@ -1,0 +1,12 @@
+{
+	"title": "Query missing OPTIONS",
+	"input": {
+		"WHERE": {
+			"EQ": {
+				"sections-cp_year": 2014
+			}
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

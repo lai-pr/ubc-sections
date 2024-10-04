@@ -1,0 +1,22 @@
+{
+	"title": "Query AND not using proper filter",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"LTE": {
+						"sections-cp_fail": 10
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_fail",
+				"sections-cp_uuid"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

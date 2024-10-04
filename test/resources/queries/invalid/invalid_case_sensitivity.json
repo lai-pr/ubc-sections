@@ -1,0 +1,19 @@
+{
+	"title": "Query uses lower case",
+	"input": {
+		"where": {
+			"gt": {
+				"sections-cp_avg": 80
+			}
+		},
+		"options": {
+			"columns": [
+				"sections-cp_id",
+				"sections-cp_avg"
+			],
+			"order": "sections-cp_avg"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

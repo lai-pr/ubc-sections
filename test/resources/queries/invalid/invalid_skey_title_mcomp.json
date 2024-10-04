@@ -1,0 +1,18 @@
+{
+	"title": "Query using skey title for mcomparison",
+	"input": {
+		"WHERE": {
+			"LT": {
+				"sections-cp_title": 0
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_title",
+				"sections-cp_fail"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

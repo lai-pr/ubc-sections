@@ -1,0 +1,18 @@
+{
+	"title": "Query using skey dept for mcomparison",
+	"input": {
+		"WHERE": {
+			"GT": {
+				"sections-cp_dept": 145
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_dept",
+				"sections-cp_year"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

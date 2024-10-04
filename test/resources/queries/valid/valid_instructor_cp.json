@@ -1,0 +1,174 @@
+{
+	"title": "Query with Gregor or Kevin as instructor",
+	"input": {
+		"WHERE": {
+			"OR": [
+				{
+					"IS": {
+						"sections-cp_instructor": "kiczales, gregor"
+					}
+				},
+				{
+					"IS": {
+						"sections-cp_instructor": "hamilton, kevin"
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_dept",
+				"sections-cp_id",
+				"sections-cp_avg"
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 71.07
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 73.13
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 85.11
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 77.43
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 71.4
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 72.58
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 70.11
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 77.69
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 73.53
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 70.78
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 84.91
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 77.11
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 70.75
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 76.98
+		},
+		{
+			"sections-cp_dept": "cpsc",
+			"sections-cp_id": "110",
+			"sections-cp_avg": 74.24
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "101",
+			"sections-cp_avg": 67.41
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "101",
+			"sections-cp_avg": 66.65
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "101",
+			"sections-cp_avg": 68.6
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "101",
+			"sections-cp_avg": 66.14
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "101",
+			"sections-cp_avg": 67.49
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "101",
+			"sections-cp_avg": 69.53
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "101",
+			"sections-cp_avg": 67.05
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "102",
+			"sections-cp_avg": 67.04
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "102",
+			"sections-cp_avg": 66.02
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "102",
+			"sections-cp_avg": 63.82
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "102",
+			"sections-cp_avg": 67.39
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "102",
+			"sections-cp_avg": 66.79
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "102",
+			"sections-cp_avg": 67.67
+		},
+		{
+			"sections-cp_dept": "psyc",
+			"sections-cp_id": "102",
+			"sections-cp_avg": 66.45
+		}
+	]
+}

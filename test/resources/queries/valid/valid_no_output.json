@@ -1,0 +1,27 @@
+{
+	"title": "Query with no output",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"IS": {
+						"sections-cp_dept": "cpsc"
+					}
+				},
+				{
+					"GT": {
+						"sections-cp_avg": 98
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_avg",
+				"sections-cp_instructor"
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": []
+}

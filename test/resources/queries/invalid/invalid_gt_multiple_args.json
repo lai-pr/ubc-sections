@@ -1,0 +1,19 @@
+{
+	"title": "Query GT using multiple args",
+	"input": {
+		"WHERE": {
+			"GT": {
+				"sections-cp_fail": 10,
+				"sections-cp_pass": 100
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_fail",
+				"sections-cp_pass"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

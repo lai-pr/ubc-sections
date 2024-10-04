@@ -1,0 +1,172 @@
+{
+	"title": "QUERY6 MFIELD IN OPTIONS",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"OR": [
+						{
+							"LT": {
+								"sections_avg": 60
+							}
+						},
+						{
+							"GT": {
+								"sections_pass": 50
+							}
+						}
+					]
+				},
+				{
+					"IS": {
+						"sections_dept": "cpsc"
+					}
+				},
+				{
+					"IS": {
+						"sections_instructor": "wolfman, steven"
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_avg",
+				"sections_pass",
+				"sections_fail",
+				"sections_audit",
+				"sections_year"
+			],
+			"ORDER": "sections_avg"
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_avg": 65.1,
+			"sections_pass": 62,
+			"sections_fail": 9,
+			"sections_audit": 0,
+			"sections_year": 2013
+		},
+		{
+			"sections_avg": 67.13,
+			"sections_pass": 56,
+			"sections_fail": 11,
+			"sections_audit": 0,
+			"sections_year": 2007
+		},
+		{
+			"sections_avg": 67.76,
+			"sections_pass": 67,
+			"sections_fail": 9,
+			"sections_audit": 0,
+			"sections_year": 2009
+		},
+		{
+			"sections_avg": 68.89,
+			"sections_pass": 72,
+			"sections_fail": 12,
+			"sections_audit": 0,
+			"sections_year": 2014
+		},
+		{
+			"sections_avg": 70.94,
+			"sections_pass": 59,
+			"sections_fail": 8,
+			"sections_audit": 0,
+			"sections_year": 2011
+		},
+		{
+			"sections_avg": 71.39,
+			"sections_pass": 53,
+			"sections_fail": 6,
+			"sections_audit": 0,
+			"sections_year": 2009
+		},
+		{
+			"sections_avg": 71.44,
+			"sections_pass": 68,
+			"sections_fail": 10,
+			"sections_audit": 0,
+			"sections_year": 2007
+		},
+		{
+			"sections_avg": 71.66,
+			"sections_pass": 92,
+			"sections_fail": 13,
+			"sections_audit": 0,
+			"sections_year": 2009
+		},
+		{
+			"sections_avg": 71.82,
+			"sections_pass": 129,
+			"sections_fail": 7,
+			"sections_audit": 0,
+			"sections_year": 2014
+		},
+		{
+			"sections_avg": 72.78,
+			"sections_pass": 75,
+			"sections_fail": 12,
+			"sections_audit": 0,
+			"sections_year": 2010
+		},
+		{
+			"sections_avg": 73.58,
+			"sections_pass": 53,
+			"sections_fail": 2,
+			"sections_audit": 0,
+			"sections_year": 2012
+		},
+		{
+			"sections_avg": 74.12,
+			"sections_pass": 71,
+			"sections_fail": 5,
+			"sections_audit": 0,
+			"sections_year": 2010
+		},
+		{
+			"sections_avg": 74.79,
+			"sections_pass": 256,
+			"sections_fail": 40,
+			"sections_audit": 0,
+			"sections_year": 2015
+		},
+		{
+			"sections_avg": 76.05,
+			"sections_pass": 120,
+			"sections_fail": 9,
+			"sections_audit": 0,
+			"sections_year": 2011
+		},
+		{
+			"sections_avg": 76.12,
+			"sections_pass": 132,
+			"sections_fail": 15,
+			"sections_audit": 0,
+			"sections_year": 2013
+		},
+		{
+			"sections_avg": 78.56,
+			"sections_pass": 64,
+			"sections_fail": 9,
+			"sections_audit": 0,
+			"sections_year": 2013
+		},
+		{
+			"sections_avg": 80.15,
+			"sections_pass": 75,
+			"sections_fail": 4,
+			"sections_audit": 0,
+			"sections_year": 2014
+		},
+		{
+			"sections_avg": 82.45,
+			"sections_pass": 110,
+			"sections_fail": 5,
+			"sections_audit": 0,
+			"sections_year": 2014
+		}
+	]
+}

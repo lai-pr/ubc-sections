@@ -1,0 +1,18 @@
+{
+	"title": "Query using skey id for mcomparison",
+	"input": {
+		"WHERE": {
+			"LT": {
+				"sections-cp_id": 100
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_id",
+				"sections-cp_pass"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

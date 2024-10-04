@@ -1,0 +1,18 @@
+{
+	"title": "Query with invalid keys in columns",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_instructor": "kiczales, gregor"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_instructor",
+				"sections-cp_satisfaction"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

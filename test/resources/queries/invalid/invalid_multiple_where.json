@@ -1,0 +1,24 @@
+{
+	"title": "Query with multiple WHERE",
+	"input": {
+		"WHERE": {
+			"GT": {
+				"sections-cp_avg": 80
+			}
+		},
+		"WHERE": {
+			"LT": {
+				"sections-cp_avg": 70
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_dept",
+				"sections-cp_avg"
+			],
+			"ORDER": "sections-cp_avg"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InstanceError"
+}

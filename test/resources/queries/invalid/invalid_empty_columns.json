@@ -1,0 +1,15 @@
+{
+	"title": "Query with empty COLUMNS",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_title": "comptn, progrmng"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": []
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

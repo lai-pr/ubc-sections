@@ -1,0 +1,22 @@
+{
+	"title": "Query OR not using proper filter",
+	"input": {
+		"WHERE": {
+			"OR": [
+				{
+					"SAME": {
+						"sections-cp_title": "introduction to software engineering"
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_title",
+				"sections-cp_year"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

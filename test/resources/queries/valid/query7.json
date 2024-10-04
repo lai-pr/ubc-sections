@@ -1,0 +1,171 @@
+{
+	"title": "QUERY7 SFIELD IN OPTIONS",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"OR": [
+						{
+							"LT": {
+								"sections_avg": 60
+							}
+						},
+						{
+							"GT": {
+								"sections_pass": 50
+							}
+						}
+					]
+				},
+				{
+					"IS": {
+						"sections_dept": "cpsc"
+					}
+				},
+				{
+					"IS": {
+						"sections_instructor": "wolfman, steven"
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_dept",
+				"sections_id",
+				"sections_instructor",
+				"sections_title",
+				"sections_uuid"
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "110",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "comptn, progrmng",
+			"sections_uuid": "62341"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "121",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "model comptn",
+			"sections_uuid": "43190"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "121",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "model comptn",
+			"sections_uuid": "46662"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "121",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "model comptn",
+			"sections_uuid": "49858"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "121",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "model comptn",
+			"sections_uuid": "61088"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "121",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "model comptn",
+			"sections_uuid": "72328"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "121",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "model comptn",
+			"sections_uuid": "90513"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "221",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "basic alg&data",
+			"sections_uuid": "1275"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "221",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "basic alg&data",
+			"sections_uuid": "46678"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "221",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "basic alg&data",
+			"sections_uuid": "49875"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "221",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "basic alg&data",
+			"sections_uuid": "61106"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "221",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "basic alg&data",
+			"sections_uuid": "72344"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "311",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "programmng langs",
+			"sections_uuid": "1296"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "311",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "programmng langs",
+			"sections_uuid": "49895"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "313",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "comp hard&os",
+			"sections_uuid": "90547"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "320",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "intr alg dsgn&an",
+			"sections_uuid": "1312"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "320",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "intr alg dsgn&an",
+			"sections_uuid": "1313"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_id": "320",
+			"sections_instructor": "wolfman, steven",
+			"sections_title": "intr alg dsgn&an",
+			"sections_uuid": "46713"
+		}
+	]
+}

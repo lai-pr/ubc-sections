@@ -1,0 +1,18 @@
+{
+	"title": "Query IS using key",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_department": "cpsc"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_fail",
+				"sections-cp_avg"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

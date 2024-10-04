@@ -1,0 +1,20 @@
+{
+	"title": "Query options contains arguments other than COLUMNS and ORDER",
+	"input": {
+		"WHERE": {
+			"GT": {
+				"sections-cp_avg": 80
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_title",
+				"sections-cp_avg"
+			],
+			"ORDER": "sections-cp_avg",
+			"TYPE": "asc"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

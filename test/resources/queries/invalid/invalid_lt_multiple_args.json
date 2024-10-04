@@ -1,0 +1,19 @@
+{
+	"title": "Query LT using multiple args",
+	"input": {
+		"WHERE": {
+			"LT": {
+				"sections-cp_audit": 10,
+				"sections-cp_year": 2000
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_audit",
+				"sections-cp_year"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

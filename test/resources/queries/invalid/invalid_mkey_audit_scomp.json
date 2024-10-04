@@ -1,0 +1,18 @@
+{
+	"title": "Query using mkey audit for scomparison",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_audit": "2014"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_audit",
+				"sections-cp_instructor"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}
