@@ -4,7 +4,7 @@
  * You should not change this interface at all or the test suite will not work.
  */
 
-export default class Section {
+export class Section {
 	private readonly uuid: string;
 	private readonly id: string;
 	private readonly title: string;

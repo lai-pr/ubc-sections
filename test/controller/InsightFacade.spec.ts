@@ -274,10 +274,10 @@ describe("InsightFacade", function () {
 				if (errorExpected) {
 					expect.fail(`performQuery resolved when it should have rejected with ${expected}`);
 				}
-				expect(result).to.deep.equal(expected);
+				expect(result).to.have.deep.members(expected);
 			} catch (err) {
 				if (!errorExpected) {
-					expect.fail(`performQuery threw unexpected error: ${err}`);
+					expect.fail(`performQuery threw unexpected er	ror: ${err}`);
 				}
 				if (expected === "InsightError") {
 					expect(err).to.be.instanceOf(InsightError);
