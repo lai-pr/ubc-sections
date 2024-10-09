@@ -1,0 +1,18 @@
+{
+	"title": "Query mcomp EQ not using number",
+	"input": {
+		"WHERE": {
+			"EQ": {
+				"sections-cp_pass": "150"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_pass",
+				"sections-cp_instructor"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

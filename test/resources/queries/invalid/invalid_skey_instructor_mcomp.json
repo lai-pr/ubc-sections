@@ -1,0 +1,18 @@
+{
+	"title": "Query using skey instructor for mcomparison",
+	"input": {
+		"WHERE": {
+			"EQ": {
+				"sections-cp_instructor": 18
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_instructor",
+				"sections-cp_audit"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

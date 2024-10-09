@@ -1,0 +1,19 @@
+{
+	"title": "Query EQ using multiple args",
+	"input": {
+		"WHERE": {
+			"EQ": {
+				"sections-cp_avg": 80,
+				"sections-cp_fail": 5
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_fail",
+				"sections-cp_avg"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

@@ -1,0 +1,15 @@
+{
+	"title": "Query missing COLUMNS",
+	"input": {
+		"WHERE": {
+			"EQ": {
+				"sections-cp_year": 2014
+			}
+		},
+		"OPTIONS": {
+			"ORDER": "sections-cp_year"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

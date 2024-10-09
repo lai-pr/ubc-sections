@@ -1,0 +1,16 @@
+{
+	"title": "Query EQ is empty",
+	"input": {
+		"WHERE": {
+			"EQ": {}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_fail",
+				"sections-cp_instructor"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

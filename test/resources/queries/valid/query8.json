@@ -1,0 +1,54 @@
+{
+	"title": "QUERY8 ALL MKEYS IN WHERE",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"EQ": {
+						"sections_avg": 80.64
+					}
+				},
+				{
+					"EQ": {
+						"sections_pass": 144
+					}
+				},
+				{
+					"EQ": {
+						"sections_fail": 4
+					}
+				},
+				{
+					"EQ": {
+						"sections_audit": 0
+					}
+				},
+				{
+					"EQ": {
+						"sections_year": 2014
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_avg",
+				"sections_pass",
+				"sections_fail",
+				"sections_audit",
+				"sections_year"
+			],
+			"ORDER": "sections_avg"
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_avg": 80.64,
+			"sections_pass": 144,
+			"sections_fail": 4,
+			"sections_audit": 0,
+			"sections_year": 2014
+		}
+	]
+}

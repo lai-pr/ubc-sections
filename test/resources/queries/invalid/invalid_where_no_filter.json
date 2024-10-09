@@ -1,0 +1,16 @@
+{
+	"title": "Query with where not using filter",
+	"input": {
+		"WHERE": {
+			"sections_cp_instructor": "kiczales, gregor"
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_cp_instructor",
+				"sections_cp_pass"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

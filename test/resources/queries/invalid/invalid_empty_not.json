@@ -1,0 +1,16 @@
+{
+	"title": "Query NOT is empty",
+	"input": {
+		"WHERE": {
+			"NOT": {}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_pass",
+				"sections-cp_id"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

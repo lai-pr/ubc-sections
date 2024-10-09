@@ -1,0 +1,18 @@
+{
+	"title": "Query using mkey year for scomparison",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_year": "2014"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_year",
+				"sections-cp_title"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

@@ -1,0 +1,18 @@
+{
+	"title": "Query doesn't refer to any dataset",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"unavailable_dept": "cpsc"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"unavailable_dept",
+				"unavailable_id"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

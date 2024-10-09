@@ -1,0 +1,16 @@
+{
+	"title": "Query IS is empty",
+	"input": {
+		"WHERE": {
+			"IS": {}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_avg",
+				"sections-cp_dept"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

@@ -1,0 +1,19 @@
+{
+	"title": "Query order using key not in column",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_dept": "cpsc"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_dept",
+				"sections-cp_uuid"
+			],
+			"ORDER": "sections-cp_avg"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

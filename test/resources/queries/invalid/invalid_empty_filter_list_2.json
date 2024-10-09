@@ -1,0 +1,15 @@
+{
+	"title": "Query OR with empty filter list",
+	"input": {
+		"WHERE": {
+			"OR": []
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_year"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

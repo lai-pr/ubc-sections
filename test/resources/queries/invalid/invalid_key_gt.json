@@ -1,0 +1,18 @@
+{
+	"title": "Query GT using invalid key",
+	"input": {
+		"WHERE": {
+			"GT": {
+				"sections-cp_drop": 50
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_audit",
+				"sections-cp_id"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

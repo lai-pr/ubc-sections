@@ -1,0 +1,153 @@
+{
+	"title": "QUERY4 OR W/ LT GT",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"OR": [
+						{
+							"LT": {
+								"sections_avg": 60
+							}
+						},
+						{
+							"GT": {
+								"sections_pass": 50
+							}
+						}
+					]
+				},
+				{
+					"IS": {
+						"sections_dept": "cpsc"
+					}
+				},
+				{
+					"IS": {
+						"sections_instructor": "wolfman, steven"
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_dept",
+				"sections_avg",
+				"sections_pass",
+				"sections_instructor"
+			],
+			"ORDER": "sections_avg"
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 65.1,
+			"sections_pass": 62,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 67.13,
+			"sections_pass": 56,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 67.76,
+			"sections_pass": 67,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 68.89,
+			"sections_pass": 72,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 70.94,
+			"sections_pass": 59,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 71.39,
+			"sections_pass": 53,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 71.44,
+			"sections_pass": 68,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 71.66,
+			"sections_pass": 92,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 71.82,
+			"sections_pass": 129,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 72.78,
+			"sections_pass": 75,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 73.58,
+			"sections_pass": 53,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 74.12,
+			"sections_pass": 71,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 74.79,
+			"sections_pass": 256,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 76.05,
+			"sections_pass": 120,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 76.12,
+			"sections_pass": 132,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 78.56,
+			"sections_pass": 64,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 80.15,
+			"sections_pass": 75,
+			"sections_instructor": "wolfman, steven"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 82.45,
+			"sections_pass": 110,
+			"sections_instructor": "wolfman, steven"
+		}
+	]
+}

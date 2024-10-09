@@ -1,0 +1,18 @@
+{
+	"title": "Query using mkey avg for scomparison",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections-cp_avg": "85"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_avg",
+				"sections-cp_uuid"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

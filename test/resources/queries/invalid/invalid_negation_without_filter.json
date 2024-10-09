@@ -1,0 +1,18 @@
+{
+	"title": "Query negation not using filter",
+	"input": {
+		"WHERE": {
+			"NOT": {
+				"sections-cp_avg": 80
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_avg",
+				"sections-cp_instructor"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

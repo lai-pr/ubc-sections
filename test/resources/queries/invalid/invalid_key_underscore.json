@@ -1,0 +1,18 @@
+{
+	"title": "Query with keys containing underscore",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections_cp_instructor": "kiczales, gregor"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_cp_instructor",
+				"sections_cp_avg"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

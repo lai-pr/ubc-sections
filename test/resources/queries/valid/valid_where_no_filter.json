@@ -1,0 +1,424 @@
+{
+	"title": "Query where without filter",
+	"input": {
+		"WHERE": {},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-c_dept",
+				"sections-c_id",
+				"sections-c_uuid",
+				"sections-c_instructor",
+				"sections-c_avg"
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "1248",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 71.07
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "1249",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 73.13
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "1250",
+			"sections-c_instructor": "allen, meghan",
+			"sections-c_avg": 70.83
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "1251",
+			"sections-c_instructor": "garcia, ronald",
+			"sections-c_avg": 71.09
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "1252",
+			"sections-c_instructor": "aiello, william",
+			"sections-c_avg": 70.9
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "1253",
+			"sections-c_instructor": "carter, paul martin",
+			"sections-c_avg": 73.56
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "1254",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 85.11
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "1255",
+			"sections-c_instructor": "",
+			"sections-c_avg": 68.9
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "1256",
+			"sections-c_instructor": "",
+			"sections-c_avg": 72.28
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "43188",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 77.43
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "43189",
+			"sections-c_instructor": "",
+			"sections-c_avg": 77.43
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "46653",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 71.4
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "46654",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 72.58
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "46655",
+			"sections-c_instructor": "",
+			"sections-c_avg": 71.92
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "49850",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 70.11
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "49851",
+			"sections-c_instructor": "garcia, ronald",
+			"sections-c_avg": 70.88
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "49852",
+			"sections-c_instructor": "allen, meghan",
+			"sections-c_avg": 70.59
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "49853",
+			"sections-c_instructor": "little, james joseph",
+			"sections-c_avg": 73.83
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "49854",
+			"sections-c_instructor": "carter, paul martin",
+			"sections-c_avg": 69.7
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "49855",
+			"sections-c_instructor": "garcia, ronald",
+			"sections-c_avg": 82.44
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "49856",
+			"sections-c_instructor": "",
+			"sections-c_avg": 71.22
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "56853",
+			"sections-c_instructor": "allen, meghan",
+			"sections-c_avg": 75.89
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "56854",
+			"sections-c_instructor": "",
+			"sections-c_avg": 75.89
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "61081",
+			"sections-c_instructor": "mcgrenere, joanna",
+			"sections-c_avg": 76.94
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "61082",
+			"sections-c_instructor": "greif, chen",
+			"sections-c_avg": 74.95
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "61083",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 77.69
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "61084",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 73.53
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "61085",
+			"sections-c_instructor": "little, james joseph",
+			"sections-c_avg": 67.82
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "61086",
+			"sections-c_instructor": "greif, chen",
+			"sections-c_avg": 85.46
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "61087",
+			"sections-c_instructor": "",
+			"sections-c_avg": 75.29
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "62341",
+			"sections-c_instructor": "wolfman, steven",
+			"sections-c_avg": 74.79
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "62342",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 70.78
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "62343",
+			"sections-c_instructor": "berg, celina",
+			"sections-c_avg": 75.06
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "62344",
+			"sections-c_instructor": "aiello, william",
+			"sections-c_avg": 71.14
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "62345",
+			"sections-c_instructor": "little, james joseph",
+			"sections-c_avg": 70.47
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "62346",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 84.91
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "62347",
+			"sections-c_instructor": "allen, meghan",
+			"sections-c_avg": 69.24
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "62348",
+			"sections-c_instructor": "berg, celina",
+			"sections-c_avg": 70.38
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "62349",
+			"sections-c_instructor": "",
+			"sections-c_avg": 73.25
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "63245",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 77.11
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "63246",
+			"sections-c_instructor": "eiselt, kurt",
+			"sections-c_avg": 82.43
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "63247",
+			"sections-c_instructor": "",
+			"sections-c_avg": 78.7
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "67300",
+			"sections-c_instructor": "allen, meghan",
+			"sections-c_avg": 75.81
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "67301",
+			"sections-c_instructor": "",
+			"sections-c_avg": 75.81
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "72319",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 70.75
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "72320",
+			"sections-c_instructor": "eiselt, kurt",
+			"sections-c_avg": 76.59
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "72321",
+			"sections-c_instructor": "carter, paul martin",
+			"sections-c_avg": 78.85
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "72322",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 76.98
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "72323",
+			"sections-c_instructor": "eiselt, kurt",
+			"sections-c_avg": 71.6
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "72324",
+			"sections-c_instructor": "carter, paul martin",
+			"sections-c_avg": 83.43
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "72325",
+			"sections-c_instructor": "",
+			"sections-c_avg": 75.36
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "83389",
+			"sections-c_instructor": "kiczales, gregor",
+			"sections-c_avg": 74.24
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "83390",
+			"sections-c_instructor": "mcgrenere, joanna",
+			"sections-c_avg": 71.18
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "83391",
+			"sections-c_instructor": "garcia, ronald",
+			"sections-c_avg": 72.89
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "83392",
+			"sections-c_instructor": "carter, paul martin",
+			"sections-c_avg": 71.44
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "83393",
+			"sections-c_instructor": "little, james joseph",
+			"sections-c_avg": 67.79
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "83394",
+			"sections-c_instructor": "mcgrenere, joanna",
+			"sections-c_avg": 82.32
+		},
+		{
+			"sections-c_dept": "cpsc",
+			"sections-c_id": "110",
+			"sections-c_uuid": "83395",
+			"sections-c_instructor": "",
+			"sections-c_avg": 72.63
+		}
+	]
+}

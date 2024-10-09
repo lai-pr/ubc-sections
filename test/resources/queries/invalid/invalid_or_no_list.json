@@ -1,0 +1,18 @@
+{
+	"title": "Query OR not using list",
+	"input": {
+		"WHERE": {
+			"OR": {
+				"sections-cp_title": "introduction to software engineering"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_title",
+				"sections-cp_year"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

@@ -1,0 +1,20 @@
+{
+	"title": "Query NOT using invalid filter",
+	"input": {
+		"WHERE": {
+			"NOT": {
+				"GTE": {
+					"sections-cp_pass": 100
+				}
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections-cp_id",
+				"sections-cp_pass"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

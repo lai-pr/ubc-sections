@@ -1,0 +1,88 @@
+{
+	"title": "QUERY5 NOT W/ IS",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"OR": [
+						{
+							"LT": {
+								"sections_avg": 53
+							}
+						},
+						{
+							"GT": {
+								"sections_pass": 50
+							}
+						}
+					]
+				},
+				{
+					"IS": {
+						"sections_dept": "cpsc"
+					}
+				},
+				{
+					"NOT": {
+						"IS": {
+							"sections_instructor": "wolfman, steven"
+						}
+					}
+				},
+				{
+					"IS": {
+						"sections_instructor": "little, james joseph"
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_dept",
+				"sections_avg",
+				"sections_pass",
+				"sections_instructor"
+			],
+			"ORDER": "sections_avg"
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 67.79,
+			"sections_pass": 99,
+			"sections_instructor": "little, james joseph"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 67.82,
+			"sections_pass": 87,
+			"sections_instructor": "little, james joseph"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 70.47,
+			"sections_pass": 154,
+			"sections_instructor": "little, james joseph"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 73.17,
+			"sections_pass": 59,
+			"sections_instructor": "little, james joseph"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 73.83,
+			"sections_pass": 100,
+			"sections_instructor": "little, james joseph"
+		},
+		{
+			"sections_dept": "cpsc",
+			"sections_avg": 74.88,
+			"sections_pass": 95,
+			"sections_instructor": "little, james joseph"
+		}
+	]
+}
