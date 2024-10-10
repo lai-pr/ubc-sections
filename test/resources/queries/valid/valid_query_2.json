@@ -1,5 +1,5 @@
 {
-	"title": "QUERY2 Equal To",
+	"title": "SELECT dept, avg WHERE avg = 60",
 	"input": {
 		"WHERE": {
 			"EQ": {

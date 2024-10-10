@@ -1,5 +1,5 @@
 {
-	"title": "QUERY8 ALL MKEYS IN WHERE",
+	"title": "SELECT avg, pass, fail, audit, year ORDER avg WHERE avg = 80.64 AND pass = 144 AND fail = 4 AND audit = 0 AND year = 2014",
 	"input": {
 		"WHERE": {
 			"AND": [

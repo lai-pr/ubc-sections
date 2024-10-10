@@ -1,5 +1,5 @@
 {
-	"title": "QUERY5 NOT W/ IS",
+	"title": "SELECT dept, avg, pass, instructor ORDER avg WHERE (avg < 53 OR pass > 50) AND dept is cpsc AND instructor is NOT wolfman, steven AND instructor is little, james joseph",
 	"input": {
 		"WHERE": {
 			"AND": [

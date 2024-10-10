@@ -1,5 +1,5 @@
 {
-	"title": "QUERY1 Less Than",
+	"title": "SELECT dept, avg WHERE avg < 70 AND dept = cpsc",
 	"input": {
 		"WHERE": {
 			"AND": [

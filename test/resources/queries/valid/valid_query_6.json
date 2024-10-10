@@ -1,5 +1,5 @@
 {
-	"title": "QUERY6 MFIELD IN OPTIONS",
+	"title": "SELECT avg, pass, fail, audit, year ORDER avg WHERE (avg < 60 OR pass > 50) AND dept is cpsc AND instructor is wolfman,steven",
 	"input": {
 		"WHERE": {
 			"AND": [

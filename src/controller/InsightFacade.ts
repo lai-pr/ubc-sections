@@ -1,3 +1,4 @@
+import { count } from "console";
 import {
 	IInsightFacade,
 	InsightDataset,
@@ -49,6 +50,10 @@ interface Section {
 	audit: number;
 }
 
+interface Count {
+	[key: number]: number;
+}
+
 /**
  * This is the main programmatic entry point for the project.
  * Method documentation is in IInsightFacade
@@ -78,32 +83,82 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
 		const queryObject = query as Query;
-
-		// ===== get returning fields =====
 		const optionsObject: Options = queryObject["OPTIONS"];
-		const columns_array = optionsObject["COLUMNS"];
+		const columns_array: string[] = optionsObject["COLUMNS"];
+
 		const valid_fields = [];
 		for (var expanded_field of columns_array) {
 			const field = expanded_field.split("_")[1];
 			valid_fields.push(field);
 		}
 
-		// ===== get dataset =====
 		const sample_column = optionsObject["COLUMNS"][0];
 		const dataset_name = sample_column.split("_")[0];
 		const dataset_sections: Section[] = this.datasets.get(dataset_name).sec;
 
-		// ===== query =====
 		const valid_sections: Section[] = [];
 		for (const [key, val] of Object.entries(queryObject["WHERE"])) {
+			if (key === "AND") {
+				let total_results: any[] = [];
+				let uuid_in_orignal_query = valid_fields.includes("uuid");
 
-			// ===== mcomp =====
+				for (var inner_query of val) {
+					if (!valid_fields.includes("uuid")) {
+						columns_array.concat([dataset_name + "_" + "uuid"]);
+					}
+
+					const full_inner_query = {
+						WHERE: inner_query,
+						OPTIONS: {
+							COLUMNS: columns_array.concat(columns_array),
+						},
+					};
+
+					const current_results = await this.performQuery(full_inner_query);
+
+					// combining all solutions from individual queries
+					if (total_results.length == 0) {
+						total_results = current_results;
+					} else {
+						total_results = total_results.concat(current_results);
+					}
+				}
+
+				// creating hashmap of uuid's and count
+				const countMap: Count = {};
+				const dataset_uuid = dataset_name + "_" + "uuid";
+
+				for (var i of total_results) {
+					const dataset_uuid = dataset_name + "_" + "uuid";
+					if (!countMap[i[dataset_uuid]]) {
+						countMap[i[dataset_uuid]] = 0;
+					}
+					countMap[i[dataset_uuid]] += 1;
+				}
+
+				// obtain all sections that have duplicate counts = number of inner queries
+				// (ensures that we only retrieve queries that match ALL criterias)
+				const inner_query_count = val.length;
+				const reduced_results: any[] = [];
+
+				for (var uuid in countMap) {
+					if (countMap[uuid] === inner_query_count) {
+						for (var valid of total_results) {
+							if (valid[dataset_uuid] === uuid && !reduced_results.some((item) => item[dataset_uuid] === uuid)) {
+								reduced_results.push(valid);
+							}
+						}
+					}
+				}
+
+				return reduced_results;
+			}
+
 			if (key === "LT" || key === "GT" || key === "EQ") {
 				const full_section_field = Object.keys(val)[0];
 				const section_field = full_section_field.split("_")[1];
 				const comparison_value: Number = val[full_section_field];
 
-				// ===== less than =====
 				if (key === "LT") {
 					for (var section of dataset_sections) {
 						const section_val_for_field = section[section_field as keyof Section] as Number;
@@ -112,8 +167,6 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 						}
 					}
 				}
-
-				// ===== greater than =====
 				if (key === "GT") {
 					for (var section of dataset_sections) {
 						const section_val_for_field = section[section_field as keyof Section] as Number;
@@ -122,8 +175,6 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 						}
 					}
 				}
-
-				// ===== equal to =====
 				if (key === "EQ") {
 					for (var section of dataset_sections) {
 						const section_val_for_field = section[section_field as keyof Section] as Number;
@@ -135,7 +186,6 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 			}
 		}
 
-		// ===== filter fields =====
 		const filtered_valid_sections: any = [];
 		for (var section of valid_sections) {
 			const filtered_section: any = {};
@@ -145,8 +195,6 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 			filtered_valid_sections.push(filtered_section);
 		}
 
-		// ===== return result =====
-		console.log(filtered_valid_sections);
 		return filtered_valid_sections;
 	}
 
