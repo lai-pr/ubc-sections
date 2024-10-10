@@ -145,7 +145,12 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 					if (countMap[uuid] === inner_query_count) {
 						for (var valid of total_results) {
 							if (valid[dataset_uuid] === uuid && !reduced_results.some((item) => item[dataset_uuid] === uuid)) {
-								reduced_results.push(valid);
+                if (!uuid_in_orignal_query) {
+                  valid.forEach((obj: { [key: string]: any }) => {
+                    delete obj[dataset_uuid];
+                  });
+                }
+                reduced_results.push(valid);
 							}
 						}
 					}
