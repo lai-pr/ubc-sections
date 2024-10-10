@@ -1,30 +1,49 @@
-import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightResult } from "./IInsightFacade";
+import {
+	IInsightFacade,
+	InsightDataset,
+	InsightDatasetKind,
+	InsightError,
+	InsightResult,
+	NotFoundError,
+} from "./IInsightFacade";
+import InsightFacadeHelper from "./InsightFacadeHelper";
 
 /**
  * This is the main programmatic entry point for the project.
  * Method documentation is in IInsightFacade
  *
  */
-export default class InsightFacade implements IInsightFacade {
+export default class InsightFacade extends InsightFacadeHelper implements IInsightFacade {
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
-		// TODO: Remove this once you implement the methods!
-		throw new Error(
-			`InsightFacadeImpl::addDataset() is unimplemented! - id=${id}; content=${content?.length}; kind=${kind}`
-		);
+		await this.validateInputs(id, kind);
+		const courses = await this.getCoursesFromZip(content);
+		const coursesWithResult = courses.filter((course) => course?.result !== undefined);
+		const validSections = this.getValidSections(coursesWithResult);
+		this.datasets.set(id, { kd: kind, sec: validSections });
+		await this.writeDisk();
+		return Array.from(this.datasets.keys());
 	}
 
 	public async removeDataset(id: string): Promise<string> {
-		// TODO: Remove this once you implement the methods!
-		throw new Error(`InsightFacadeImpl::removeDataset() is unimplemented! - id=${id};`);
+		if (id.includes("_") || id.trim() === "") {
+			throw new InsightError("invalid id argument to removeDataset");
+		}
+		if (this.datasets.has(id)) {
+			this.datasets.delete(id);
+			return id;
+		}
+		throw new NotFoundError("no such id exists");
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		// TODO: Remove this once you implement the methods!
-		throw new Error(`InsightFacadeImpl::performQuery() is unimplemented! - query=${query};`);
+		throw new Error(`${query} not implemented`);
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
-		// TODO: Remove this once you implement the methods!
-		throw new Error(`InsightFacadeImpl::listDatasets is unimplemented!`);
+		const allDatasets: InsightDataset[] = [];
+		for (const [k, v] of this.datasets.entries()) {
+			allDatasets.push({ id: k, kind: v.kd, numRows: v.sec.length });
+		}
+		return allDatasets;
 	}
 }
