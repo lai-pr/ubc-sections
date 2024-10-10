@@ -8,6 +8,47 @@ import {
 } from "./IInsightFacade";
 import InsightFacadeHelper from "./InsightFacadeHelper";
 
+interface Query {
+	WHERE: Filter;
+	OPTIONS: Options;
+}
+
+interface Options {
+	COLUMNS: string[];
+	ORDER?: string;
+}
+
+type Filter = LogicComparison | MComparison | SComparison | Negation;
+
+interface LogicComparison {
+	[key: string]: Filter[];
+}
+
+interface MComparison {
+	[key: string]: { [mkey: string]: number };
+}
+
+interface SComparison {
+	IS: { [skey: string]: string };
+}
+
+interface Negation {
+	NOT: Filter;
+}
+
+interface Section {
+	uuid: string;
+	id: string;
+	title: string;
+	instructor: string;
+	dept: string;
+	year: number;
+	avg: number;
+	pass: number;
+	fail: number;
+	audit: number;
+}
+
 /**
  * This is the main programmatic entry point for the project.
  * Method documentation is in IInsightFacade
@@ -36,7 +77,77 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		throw new Error(`${query} not implemented`);
+		const queryObject = query as Query;
+
+		// ===== get returning fields =====
+		const optionsObject: Options = queryObject["OPTIONS"];
+		const columns_array = optionsObject["COLUMNS"];
+		const valid_fields = [];
+		for (var expanded_field of columns_array) {
+			const field = expanded_field.split("_")[1];
+			valid_fields.push(field);
+		}
+
+		// ===== get dataset =====
+		const sample_column = optionsObject["COLUMNS"][0];
+		const dataset_name = sample_column.split("_")[0];
+		const dataset_sections: Section[] = this.datasets.get(dataset_name).sec;
+
+		// ===== query =====
+		const valid_sections: Section[] = [];
+		for (const [key, val] of Object.entries(queryObject["WHERE"])) {
+
+			// ===== mcomp =====
+			if (key === "LT" || key === "GT" || key === "EQ") {
+				const full_section_field = Object.keys(val)[0];
+				const section_field = full_section_field.split("_")[1];
+				const comparison_value: Number = val[full_section_field];
+
+				// ===== less than =====
+				if (key === "LT") {
+					for (var section of dataset_sections) {
+						const section_val_for_field = section[section_field as keyof Section] as Number;
+						if (section_val_for_field < comparison_value) {
+							valid_sections.push(section);
+						}
+					}
+				}
+
+				// ===== greater than =====
+				if (key === "GT") {
+					for (var section of dataset_sections) {
+						const section_val_for_field = section[section_field as keyof Section] as Number;
+						if (section_val_for_field > comparison_value) {
+							valid_sections.push(section);
+						}
+					}
+				}
+
+				// ===== equal to =====
+				if (key === "EQ") {
+					for (var section of dataset_sections) {
+						const section_val_for_field = section[section_field as keyof Section] as Number;
+						if (section_val_for_field == comparison_value) {
+							valid_sections.push(section);
+						}
+					}
+				}
+			}
+		}
+
+		// ===== filter fields =====
+		const filtered_valid_sections: any = [];
+		for (var section of valid_sections) {
+			const filtered_section: any = {};
+			for (var field of valid_fields) {
+				filtered_section[dataset_name + "_" + field] = section[field as keyof Section];
+			}
+			filtered_valid_sections.push(filtered_section);
+		}
+
+		// ===== return result =====
+		console.log(filtered_valid_sections);
+		return filtered_valid_sections;
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
