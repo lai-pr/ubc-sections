@@ -234,7 +234,7 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		}
 		{
 			if (q.OPTIONS?.ORDER !== undefined) {
-				result = this.orderResult(result, q.OPTIONS.ORDER.split("_")[1]);
+				result = this.orderResult(result, q.OPTIONS.ORDER);
 			}
 		}
 		return result;
