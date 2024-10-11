@@ -29,8 +29,10 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 		if (id.includes("_") || id.trim() === "") {
 			throw new InsightError("invalid id argument to removeDataset");
 		}
+		this.datasets = await this.readDisk();
 		if (this.datasets.has(id)) {
 			this.datasets.delete(id);
+			await this.writeDisk();
 			return id;
 		}
 		throw new NotFoundError("no such id exists");
@@ -48,10 +50,12 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 		} catch (_) {
 			throw new InsightError("invalid query");
 		}
+		this.datasets = await this.readDisk();
 		return this.validateQuery(formattedQuery);
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
+		this.datasets = await this.readDisk();
 		const allDatasets: InsightDataset[] = [];
 		for (const [k, v] of this.datasets.entries()) {
 			allDatasets.push({ id: k, kind: v.kd, numRows: v.sec.length });
