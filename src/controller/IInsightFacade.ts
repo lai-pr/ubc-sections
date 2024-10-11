@@ -41,6 +41,37 @@ export class Section {
 	}
 }
 
+export interface Query {
+	WHERE: Filter | {};
+	OPTIONS: Options;
+}
+
+export type Filter = LComp | MComp | SComp | Neg;
+
+export interface LComp {
+	AND?: Filter[];
+	OR?: Filter[];
+}
+
+export interface MComp {
+	LT?: Record<string, number>;
+	GT?: Record<string, number>;
+	EQ?: Record<string, number>;
+}
+
+export interface SComp {
+	IS: Record<string, string>;
+}
+
+export interface Neg {
+	NOT: Filter;
+}
+
+export interface Options {
+	COLUMNS: string[];
+	ORDER?: string;
+}
+
 export enum InsightDatasetKind {
 	Sections = "sections",
 	Rooms = "rooms",

@@ -406,5 +406,10 @@ describe("InsightFacade", function () {
 			"[valid/valid_query_8.json] SELECT avg, pass, fail, audit, year ORDER avg WHERE avg = 80.64 AND pass = 144 AND fail = 4 AND audit = 0 AND year = 2014",
 			checkQuery
 		);
+		it(
+			"[valid/valid_query_10.json] SELECT dept, id, uuid, avg, year WHERE (avg > 94 AND avg < 95) AND year = 2010",
+			checkQuery
+		);
+		it("[valid/valid_query_11.json] Query with not inside not", checkQuery);
 	});
 });

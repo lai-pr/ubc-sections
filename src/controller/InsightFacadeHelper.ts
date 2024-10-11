@@ -1,61 +1,21 @@
-import { InsightDatasetKind, InsightError, Section } from "./IInsightFacade";
+import {
+	Filter,
+	InsightDatasetKind,
+	InsightError,
+	InsightResult,
+	LComp,
+	MComp,
+	Neg,
+	Options,
+	Query,
+	ResultTooLargeError,
+	SComp,
+	Section,
+} from "./IInsightFacade";
 import JSZip from "jszip";
-import fs from "fs-extra";
+import InsightFacadeHHelper from "./InsightFacadeHHelper";
 
-export default class InsightFacadeHelper {
-	protected datasetID: string;
-	protected datasets: Map<string, any>;
-	protected readonly sfields: string[];
-	protected readonly mfields: string[];
-	private readonly path: string;
-	protected queryDataset: Section[];
-
-	public async readDisk(): Promise<Map<string, any>> {
-		if (await fs.pathExists(this.path)) {
-			const datasetObj = await fs.readJSON(this.path);
-			return new Map<string, any>(Object.entries(datasetObj));
-		}
-		await fs.ensureFile(this.path);
-		await this.writeDisk();
-		return new Map<string, any>();
-	}
-
-	public async writeDisk(): Promise<void> {
-		await fs.writeJSON(this.path, Object.fromEntries(this.datasets));
-	}
-
-	constructor() {
-		this.datasets = new Map<string, any>();
-		this.datasetID = "";
-		this.sfields = ["dept", "id", "instructor", "title", "uuid"];
-		this.mfields = ["avg", "pass", "fail", "audit", "year"];
-		this.queryDataset = [];
-		this.path = "./data/loadedDatasets.json";
-	}
-
-	public checkAllKeys(section: any): boolean {
-		return (
-			section?.id !== undefined &&
-			section?.Course !== undefined &&
-			typeof section.Course === "string" &&
-			section?.Title !== undefined &&
-			typeof section.Title === "string" &&
-			section?.Professor !== undefined &&
-			typeof section.Professor === "string" &&
-			section?.Subject !== undefined &&
-			typeof section.Subject === "string" &&
-			section?.Avg !== undefined &&
-			typeof section.Avg === "number" &&
-			section?.Pass !== undefined &&
-			typeof section.Pass === "number" &&
-			section?.Fail !== undefined &&
-			typeof section.Fail === "number" &&
-			section?.Audit !== undefined &&
-			typeof section.Audit === "number" &&
-			((section?.Year !== undefined && !isNaN(parseInt(section.Year, 10))) || section?.Section === "overall")
-		);
-	}
-
+export default class InsightFacadeHelper extends InsightFacadeHHelper {
 	public async validateInputs(id: string, kind: InsightDatasetKind): Promise<void> {
 		if (id.trim() === "" || id.includes("_")) {
 			throw new InsightError("invalid id argument to addDataset");
@@ -131,5 +91,138 @@ export default class InsightFacadeHelper {
 		} else {
 			return validSections;
 		}
+	}
+
+	private validateSComp(scomp: SComp): Set<Section> {
+		// TODO
+		return new Set(); 
+	}
+
+	private validateMComp(mcomp: MComp): Set<Section> {
+		const mvalue = "LT" in mcomp ? mcomp.LT : "GT" in mcomp ? mcomp.GT : mcomp.EQ;
+		if (typeof mvalue !== "object" || mvalue === null) {
+			throw new InsightError("mcomp not an object");
+		}
+		if (Object.keys(mvalue).length !== 1) {
+			throw new InsightError("mcomp contains multiple keys");
+		}
+		const mkey = Object.keys(mvalue)[0];
+		if (this.validateKey(mkey, this.mfields) && typeof mvalue[mkey] === "number") {
+			return this.performMComp(
+				mkey.split("_")[1] as keyof Section,
+				mvalue[mkey],
+				"LT" in mcomp ? "LT" : "GT" in mcomp ? "GT" : "EQ"
+			);
+		}
+		throw new InsightError("invalid mcomp");
+	}
+
+	private validateLComp(lcomp: LComp): Set<Section> {
+		const lvalue = "AND" in lcomp ? lcomp.AND : lcomp.OR;
+		if (!Array.isArray(lvalue) || lvalue.length === 0) {
+			throw new InsightError("LComp contains empty array");
+		}
+		let filteredSections = new Set<Section>();
+		let first = true;
+		for (const filter of lvalue) {
+			if (first) {
+				filteredSections = this.validateFilter(filter);
+				first = false;
+				continue;
+			}
+			if ("AND" in lcomp) {
+				filteredSections = this.intersection(filteredSections, this.validateFilter(filter));
+			} else {
+				filteredSections = this.union(filteredSections, this.validateFilter(filter));
+			}
+		}
+		return filteredSections;
+	}
+
+	private validateFilter(filter: Filter): Set<Section> {
+		if (typeof filter !== "object" || filter === null) {
+			throw new InsightError("filter not an object");
+		}
+		if (Object.keys(filter).length !== 1) {
+			throw new InsightError("invalid query keys");
+		}
+		if ("AND" in filter || "OR" in filter) {
+			return this.validateLComp(filter as LComp);
+		}
+		if ("LT" in filter || "GT" in filter || "EQ" in filter) {
+			return this.validateMComp(filter as MComp);
+		}
+		if ("IS" in filter) {
+			return this.validateSComp(filter as SComp);
+		}
+		if ("NOT" in filter) {
+			return this.difference(this.validateFilter((filter as Neg).NOT));
+		}
+		throw new InsightError("invalid query keys");
+	}
+
+	private validateOptions(options: Options): string[] {
+		const noOptions = 2;
+		if (Object.keys(options).length > noOptions) {
+			throw new InsightError("invalid query keys");
+		}
+		if (options?.ORDER === undefined && Object.keys(options).length === noOptions) {
+			throw new InsightError("invalid query keys");
+		}
+		if (options?.COLUMNS === undefined) {
+			throw new InsightError("query missing columns");
+		}
+		const columns = options.COLUMNS;
+		if (!Array.isArray(columns) || columns.length === 0) {
+			throw new InsightError("empty columns");
+		}
+		for (const column of columns) {
+			if (!this.validateKey(column, this.sfields) && !this.validateKey(column, this.mfields)) {
+				throw new InsightError("invalid key");
+			}
+		}
+		if (options?.ORDER !== undefined) {
+			const order: string = options.ORDER;
+			if (!this.validateKey(order, this.sfields) && !this.validateKey(order, this.mfields)) {
+				throw new InsightError("invalid key");
+			}
+			if (!columns.includes(order)) {
+				throw new InsightError("order key is not present in column");
+			}
+		}
+		return columns;
+	}
+
+	public validateQuery(q: Query): InsightResult[] {
+		if (q?.WHERE === undefined) {
+			throw new InsightError("query missing where");
+		}
+		if (q?.OPTIONS === undefined) {
+			throw new InsightError("query missing options");
+		}
+		const queryValidKeysNo = 2;
+		if (Object.keys(q).length !== queryValidKeysNo) {
+			throw new InsightError("invalid query keys");
+		}
+		const validOptions = this.validateOptions(q.OPTIONS);
+		const validFilter = Object.keys(q.WHERE).length === 0 ? this.queryDataset : this.validateFilter(q.WHERE);
+		let result: InsightResult[] = [];
+		for (const section of validFilter) {
+			const queriedSection: Record<string, string | number> = {};
+			for (const column of validOptions) {
+				queriedSection[column] = section[column.split("_")[1] as keyof Section];
+			}
+			result.push(queriedSection);
+		}
+		const tooLarge = 5000;
+		if (result.length >= tooLarge) {
+			throw new ResultTooLargeError("result is too large");
+		}
+		{
+			if (q.OPTIONS?.ORDER !== undefined) {
+				result = this.orderResult(result, q.OPTIONS.ORDER.split("_")[1]);
+			}
+		}
+		return result;
 	}
 }
