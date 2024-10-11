@@ -10,7 +10,7 @@ export default class InsightFacadeHHelper {
 
 	public async readDisk(): Promise<Map<string, any>> {
 		if (await fs.pathExists(this.path)) {
-			const datasetObj = await fs.readJSON(this.path)
+			const datasetObj = await fs.readJSON(this.path);
 			return new Map<string, any>(Object.entries(datasetObj));
 		}
 		await fs.ensureFile(this.path);
@@ -73,8 +73,22 @@ export default class InsightFacadeHHelper {
 	}
 
 	public performSComp(sfield: keyof Section, val: string): Set<Section> {
-		// TODO
-		return new Set(); 
+		const filteredSections = new Set<Section>();
+		for (const section of this.queryDataset) {
+			const sectionVal: string = section[sfield];
+			if (val === "**" || val === "*") {
+				return new Set(this.queryDataset);
+			}
+			if (
+				(val.startsWith("*") && val.endsWith("*") && sectionVal.includes(val.slice(1, -1))) ||
+				(val.startsWith("*") && sectionVal.endsWith(val.slice(1))) ||
+				(val.endsWith("*") && sectionVal.startsWith(val.slice(0, -1))) ||
+				sectionVal === val
+			) {
+				filteredSections.add(section);
+			}
+		}
+		return filteredSections;
 	}
 
 	public performMComp(mfield: keyof Section, val: number, op: string): Set<Section> {
@@ -103,8 +117,11 @@ export default class InsightFacadeHHelper {
 	}
 
 	public union(set1: Set<Section>, set2: Set<Section>): Set<Section> {
-		// TODO
-		return new Set(); 
+		const unionedSets: Set<Section> = set2;
+		for (const section of set1) {
+			unionedSets.add(section);
+		}
+		return unionedSets;
 	}
 
 	public difference(set2: Set<Section>): Set<Section> {

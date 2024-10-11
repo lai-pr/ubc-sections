@@ -94,8 +94,22 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 	}
 
 	private validateSComp(scomp: SComp): Set<Section> {
-		// TODO
-		return new Set(); 
+		const svalue = scomp.IS;
+		if (typeof svalue !== "object" || svalue === null) {
+			throw new InsightError("scomp not an object");
+		}
+		if (Object.keys(svalue).length !== 1) {
+			throw new InsightError("scomp contains multiple keys");
+		}
+		const skey: string = Object.keys(svalue)[0];
+		if (
+			this.validateKey(skey, this.sfields) &&
+			typeof svalue[skey] === "string" &&
+			!svalue[skey].slice(1, -1).includes("*")
+		) {
+			return this.performSComp(skey.split("_")[1] as keyof Section, svalue[skey]);
+		}
+		throw new InsightError("invalid scomp");
 	}
 
 	private validateMComp(mcomp: MComp): Set<Section> {
