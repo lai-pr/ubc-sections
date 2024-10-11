@@ -1,5 +1,5 @@
 {
-	"title": "No Title Specified",
+	"title": "SELECT dept, id, avg ORDER avg where (avg > 90 AND dept is cpsc) OR avg = 95",
 	"input": {
 		"WHERE": {
 			"OR": [

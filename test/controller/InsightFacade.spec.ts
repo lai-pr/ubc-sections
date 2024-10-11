@@ -311,7 +311,7 @@ describe("InsightFacade", function () {
 
 		// Examples demonstrating how to test performQuery using the JSON Test Queries.
 		// The relative path to the query file must be given in square brackets.
-		it("[valid/simple.json] SELECT dept, avg WHERE avg > 97", checkQuery);
+		// invalid
 		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
 		it("[invalid/invalid_asterisk_middle.json] Query with input*string", checkQuery);
 		it("[invalid/invalid_not_object.json] Query not an object", checkQuery);
@@ -331,7 +331,6 @@ describe("InsightFacade", function () {
 		it("[invalid/invalid_key_scomp.json] Query IS using invalid key", checkQuery);
 		it("[invalid/invalid_asterisk_middle_surround.json] Query with *input*string*", checkQuery);
 		it("[invalid/invalid_multiple_asterisks.json] Query with **inputstring**", checkQuery);
-		it("[valid/valid_two_asterisks_only.json] Query with scomparison taking ** as input", checkQuery);
 		it("[invalid/invalid_argument.json] Query object contains arguments other than WHERE and OPTIONS", checkQuery);
 		it("[invalid/invalid_argument_2.json] Query options contains arguments other than COLUMNS and ORDER", checkQuery);
 		it("[invalid/invalid_case_sensitivity.json] Query uses lower case", checkQuery);
@@ -367,21 +366,50 @@ describe("InsightFacade", function () {
 		it("[invalid/invalid_gt_multiple_args.json] Query GT using multiple args", checkQuery);
 		it("[invalid/invalid_lt_multiple_args.json] Query LT using multiple args", checkQuery);
 		it("[invalid/invalid_or_no_list.json] Query OR not using list", checkQuery);
+		it("[invalid/invalid_empty_input.json] Query with empty input", checkQuery);
+		// valid
+		it("[valid/valid_two_asterisks_only.json] Query with scomparison taking ** as input", checkQuery);
 		it("[valid/valid_where_no_filter.json] Query where without filter", checkQuery);
 		it("[valid/valid_one_asterisk_only.json] Query with scomparison taking * as input", checkQuery);
 		it("[valid/valid_no_output.json] Query with no outuput", checkQuery);
 		it("[valid/valid_wildcard_two_asterisks.json] Query with *inputstring* for scomparison", checkQuery);
-		it("[invalid/invalid_empty_input.json] Query with empty input", checkQuery);
-		it("[valid/complex_query.json] Complex Query", checkQuery);
-		it("[valid/query1.json] QUERY1 Less Than", checkQuery);
-		it("[valid/query2.json] QUERY2 Equal To", checkQuery);
-		it("[valid/query3.json] QUERY3 AND W/ LT GT", checkQuery);
-		it("[valid/query4.json] QUERY4 OR W/ LT GT", checkQuery);
-		it("[valid/query5.json] QUERY5 NOT W/ IS", checkQuery);
-		it("[valid/query6.json] QUERY6 MFIELD IN OPTIONS", checkQuery);
-		it("[valid/query7.json] QUERY7 SFIELD IN OPTIONS", checkQuery);
-		it("[valid/query8.json] QUERY8 ALL MKEYS IN WHERE", checkQuery);
 		it("[valid/valid_asterisk_wildcard.json] Query with *inputstring for scomparison", checkQuery);
 		it("[valid/valid_wildcard_asterisk.json] Query with inputstring* for scomparison", checkQuery);
+		it("[valid/valid_simple_query.json] SELECT dept, avg WHERE avg > 97", checkQuery);
+		it(
+			"[valid/valid_complex_query.json] SELECT dept, id, avg ORDER avg where (avg > 90 AND dept is cpsc) OR avg = 95",
+			checkQuery
+		);
+		it("[valid/valid_query_1.json] SELECT dept, avg WHERE avg < 70 AND dept is cpsc", checkQuery);
+		it("[valid/valid_query_2.json] SELECT dept, avg WHERE avg = 60", checkQuery);
+		it(
+			"[valid/valid_query_3.json] SELECT dept, id, uuid, avg, pass, instructor WHERE avg > 99 AND avg > 98",
+			checkQuery
+		);
+		it(
+			"[valid/valid_query_4.json] SELECT dept, avg, pass, instructor ORDER avg WHERE (avg < 90 OR pass > 50) AND dept is cpsc AND instructor is wolfman, steven",
+			checkQuery
+		);
+		it(
+			"[valid/valid_query_5.json] SELECT dept, avg, pass, instructor ORDER avg WHERE (avg < 53 OR pass > 50) AND dept is cpsc AND instructor is NOT wolfman, steven AND instructor is little, james joseph",
+			checkQuery
+		);
+		it(
+			"[valid/valid_query_6.json] SELECT avg, pass, fail, audit, year ORDER avg WHERE (avg < 60 OR pass > 50) AND dept is cpsc AND instructor is wolfman,steven",
+			checkQuery
+		);
+		it(
+			"[valid/valid_query_7.json] SELECT dept, id, instructor, title, uuid WHERE (avg < 60 OR pass > 50) AND dept is cpsc AND instructor is wolfman, steven",
+			checkQuery
+		);
+		it(
+			"[valid/valid_query_8.json] SELECT avg, pass, fail, audit, year ORDER avg WHERE avg = 80.64 AND pass = 144 AND fail = 4 AND audit = 0 AND year = 2014",
+			checkQuery
+		);
+		it(
+			"[valid/valid_query_10.json] SELECT dept, id, uuid, avg, year WHERE (avg > 94 AND avg < 95) AND year = 2010",
+			checkQuery
+		);
+		it("[valid/valid_query_11.json] Query with not inside not", checkQuery);
 	});
 });

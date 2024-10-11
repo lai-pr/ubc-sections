@@ -5,6 +5,7 @@ import {
 	InsightError,
 	InsightResult,
 	NotFoundError,
+	Query,
 } from "./IInsightFacade";
 import InsightFacadeHelper from "./InsightFacadeHelper";
 
@@ -36,7 +37,18 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		throw new Error(`${query} not implemented`);
+		this.datasetID = "";
+		this.queryDataset = [];
+		if (typeof query !== "object" || query === null) {
+			throw new InsightError("query is not an object");
+		}
+		let formattedQuery;
+		try {
+			formattedQuery = query as Query;
+		} catch (_) {
+			throw new InsightError("invalid query");
+		}
+		return this.validateQuery(formattedQuery);
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {

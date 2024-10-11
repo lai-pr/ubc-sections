@@ -1,5 +1,5 @@
 {
-	"title": "QUERY7 SFIELD IN OPTIONS",
+	"title": "SELECT dept, id, instructor, title, uuid WHERE (avg < 60 OR pass > 50) AND dept is cpsc AND instructor is wolfman, steven",
 	"input": {
 		"WHERE": {
 			"AND": [

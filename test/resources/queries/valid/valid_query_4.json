@@ -1,5 +1,5 @@
 {
-	"title": "QUERY4 OR W/ LT GT",
+	"title": "SELECT dept, avg, pass, instructor ORDER avg WHERE (avg < 90 OR pass > 50) AND dept is cpsc AND instructor is wolfman, steven",
 	"input": {
 		"WHERE": {
 			"AND": [
