@@ -7,9 +7,9 @@ import {
 	ResultTooLargeError,
 } from "../../src/controller/IInsightFacade";
 import InsightFacade from "../../src/controller/InsightFacade";
-import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
+import {clearDisk, getContentFromArchives, loadTestQuery} from "../TestUtil";
 
-import { expect, use } from "chai";
+import {expect, use} from "chai";
 import chaiAsPromised from "chai-as-promised";
 
 use(chaiAsPromised);
@@ -33,8 +33,12 @@ describe("InsightFacade", function () {
 	let invalidDatasetMissingSField: string;
 	let invalidDatasetMissingResult: string;
 	let invalidDatasetSectionOutsideCourses: string;
+	let invalidNoIndexFile: string;
+	let invalidNoTables: string;
+	let invalidNoValidRooms: string;
 	let sectionsCP: string;
 	let sectionsC: string;
+	let rooms: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
@@ -46,8 +50,12 @@ describe("InsightFacade", function () {
 		invalidDatasetMissingSField = await getContentFromArchives("invalidDatasetMissingSField.zip");
 		invalidDatasetMissingResult = await getContentFromArchives("invalidDatasetMissingResult.zip");
 		invalidDatasetSectionOutsideCourses = await getContentFromArchives("invalidDatasetSectionOutsideCourses.zip");
+		invalidNoIndexFile = await getContentFromArchives("invalidNoIndexFile.zip");
+		invalidNoTables = await getContentFromArchives("invalidNoTables.zip");
+		invalidNoValidRooms = await getContentFromArchives("invalidNoValidRooms.zip");
 		sectionsCP = await getContentFromArchives("pair2.zip");
 		sectionsC = await getContentFromArchives("pair3.zip");
+		rooms = await getContentFromArchives("campus.zip");
 
 		// Just in case there is anything hanging around from a previous run of the test suite
 		await clearDisk();
@@ -174,11 +182,40 @@ describe("InsightFacade", function () {
 			expect(result2).to.include.members(["ubc", "ubc-v"]);
 		});
 
-		// only for c0 and c1
-		it("should reject with an invalid kind argument", function () {
-			const result = facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Rooms);
+		it("should successfully add dataset with rooms kind", async function () {
+			const result = await facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms);
+			expect(result).to.have.members(["rooms"]);
+		})
+
+		it("should reject invalid rooms dataset without index file", function() {
+			const result = facade.addDataset("noIndexFile", invalidNoIndexFile, InsightDatasetKind.Rooms);
 			return expect(result).to.eventually.be.rejectedWith(InsightError);
-		});
+		})
+
+		it("should reject invalid rooms dataset without table", function() {
+			const result = facade.addDataset("noTable", invalidNoTables, InsightDatasetKind.Rooms);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		})
+
+		it("should reject invalid rooms dataset without valid rooms", function () {
+			const result = facade.addDataset("noValidRooms", invalidNoValidRooms, InsightDatasetKind.Rooms);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		})
+
+		it("should reject with rooms content to sections kind and vice versa", async function() {
+			try {
+				await facade.addDataset("rooms", rooms, InsightDatasetKind.Sections);
+				expect.fail("should have rejected");
+			} catch(err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+			try {
+				await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Rooms);
+				expect.fail("should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+		})
 	});
 
 	describe("RemoveDataset", function () {
@@ -188,6 +225,11 @@ describe("InsightFacade", function () {
 			await clearDisk();
 			facade = new InsightFacade();
 			await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
+			await facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms);
+		});
+
+		afterEach(async function() {
+			await clearDisk();
 		});
 
 		it("should reject removing a dataset not previously added", function () {
@@ -200,6 +242,12 @@ describe("InsightFacade", function () {
 			const result = await facade.listDatasets();
 			expect(result.map((insightDataset) => insightDataset.id)).to.not.include.members(["ubc"]);
 		});
+
+		it("should succesfully remove a previously added dataset of kind rooms", async function() {
+			await facade.removeDataset("rooms");
+			const result = await facade.listDatasets();
+			expect(result.map((insightDataset) => insightDataset.id)).to.not.include.members(["rooms"]);
+		})
 
 		it("should reject with an invalid dataset id containing underscore when removing a dataset", function () {
 			const result = facade.removeDataset("ubc_v");
@@ -234,20 +282,32 @@ describe("InsightFacade", function () {
 			facade = new InsightFacade();
 		});
 
+		afterEach(async function() {
+			await clearDisk();
+		});
+
 		it("should successfully list an empty array of datasets when no datasets exists", async function () {
 			const result = await facade.listDatasets();
 			expect(result.length).to.equal(0);
 		});
 
-		it("should successfully list all available datasets dataset", async function () {
+		it("should successfully list all available datasets", async function () {
 			await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
-			const expectedResult = {
-				id: "ubc",
-				kind: InsightDatasetKind.Sections,
-				numRows: 64612,
-			};
+			await facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms);
+			const expectedResult = [
+				{
+					id: "ubc",
+					kind: InsightDatasetKind.Sections,
+					numRows: 64612
+				},
+				{
+					id: "rooms",
+					kind: InsightDatasetKind.Rooms,
+					numRows: 364
+				}
+			]
 			const result = await facade.listDatasets();
-			expect(result).to.deep.equal([expectedResult]);
+			expect(result).to.have.deep.members(expectedResult);
 		});
 	});
 
@@ -261,8 +321,8 @@ describe("InsightFacade", function () {
 			if (!this.test) {
 				throw new Error(
 					"Invalid call to checkQuery." +
-						"Usage: 'checkQuery' must be passed as the second parameter of Mocha's it(..) function." +
-						"Do not invoke the function directly."
+					"Usage: 'checkQuery' must be passed as the second parameter of Mocha's it(..) function." +
+					"Do not invoke the function directly."
 				);
 			}
 			// Destructuring assignment to reduce property accesses
@@ -277,7 +337,7 @@ describe("InsightFacade", function () {
 				expect(result).to.have.deep.members(expected);
 			} catch (err) {
 				if (!errorExpected) {
-					expect.fail(`performQuery threw unexpected er	ror: ${err}`);
+					expect.fail(`performQuery threw unexpected error: ${err}`);
 				}
 				if (expected === "InsightError") {
 					expect(err).to.be.instanceOf(InsightError);
@@ -296,6 +356,7 @@ describe("InsightFacade", function () {
 				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
 				facade.addDataset("sections-cp", sectionsCP, InsightDatasetKind.Sections),
 				facade.addDataset("sections-c", sectionsC, InsightDatasetKind.Sections),
+				facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms),
 			];
 
 			try {
