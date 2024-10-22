@@ -36,6 +36,8 @@ describe("InsightFacade", function () {
 	let invalidNoIndexFile: string;
 	let invalidNoTables: string;
 	let invalidNoValidRooms: string;
+	let invalidNoValidTables: string;
+	let validMultipleTables: string;
 	let sectionsCP: string;
 	let sectionsC: string;
 	let rooms: string;
@@ -53,6 +55,8 @@ describe("InsightFacade", function () {
 		invalidNoIndexFile = await getContentFromArchives("invalidNoIndexFile.zip");
 		invalidNoTables = await getContentFromArchives("invalidNoTables.zip");
 		invalidNoValidRooms = await getContentFromArchives("invalidNoValidRooms.zip");
+		invalidNoValidTables = await getContentFromArchives("invalidNoValidTables.zip");
+		validMultipleTables = await getContentFromArchives("validMultipleTables.zip");
 		sectionsCP = await getContentFromArchives("pair2.zip");
 		sectionsC = await getContentFromArchives("pair3.zip");
 		rooms = await getContentFromArchives("campus.zip");
@@ -187,6 +191,11 @@ describe("InsightFacade", function () {
 			expect(result).to.have.members(["rooms"]);
 		})
 
+		it("should successfully add dataset with room kind containing multiple tables", async  function() {
+			const result = await facade.addDataset("validMultipleTables", validMultipleTables, InsightDatasetKind.Rooms);
+			expect(result).to.have.members(["validMultipleTables"]);
+		})
+
 		it("should reject invalid rooms dataset without index file", function() {
 			const result = facade.addDataset("noIndexFile", invalidNoIndexFile, InsightDatasetKind.Rooms);
 			return expect(result).to.eventually.be.rejectedWith(InsightError);
@@ -199,6 +208,11 @@ describe("InsightFacade", function () {
 
 		it("should reject invalid rooms dataset without valid rooms", function () {
 			const result = facade.addDataset("noValidRooms", invalidNoValidRooms, InsightDatasetKind.Rooms);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		})
+
+		it("should reject invalid rooms dataset without valid tables", function () {
+			const result = facade.addDataset("noValidTables", invalidNoValidTables, InsightDatasetKind.Rooms);
 			return expect(result).to.eventually.be.rejectedWith(InsightError);
 		})
 
