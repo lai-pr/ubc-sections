@@ -48,7 +48,21 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 				return building;
 			})
 			const buildingsWithLocation = await Promise.all(buildingsWithLocationPromises);
+			const roomPromises = [];
+			for (const building of buildingsWithLocation) {
+				roomPromises.push(this.getRoomsFromZip(zipContent, building));
+			}
+			const rooms = await Promise.all(roomPromises);
+			if (rooms.length === 0) {
+				throw new InsightError("invalid content argument to addDataset");
+			}
+			validContent = this.getValidRooms(buildings, rooms);
+			if (validContent.length === 0) {
+				throw new InsightError("invalid content argument to addDataset");
+			}
+
 		}
+		// console.log(validContent);
 		this.datasets.set(id, { kd: kind, content: validContent });
 		await this.writeDisk();
 		return Array.from(this.datasets.keys());
@@ -87,7 +101,7 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 		this.datasets = await this.readDisk();
 		const allDatasets: InsightDataset[] = [];
 		for (const [k, v] of this.datasets.entries()) {
-			allDatasets.push({ id: k, kind: v.kd, numRows: v.sec.length });
+			allDatasets.push({ id: k, kind: v.kd, numRows: v.content.length });
 		}
 		return allDatasets;
 	}

@@ -58,6 +58,55 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		}
 	}
 
+	public getValidRooms(buildings: Map<string, string>[], rooms: Map<string, string>[][]): Room[] {
+		const validRooms: Room[] = [];
+		let i = 0;
+		for (const building of buildings) {
+			const fullName = building.get("fullname");
+			const shortName = building.get("shortname");
+			const address = building.get("address");
+			const lat = building.get("lat");
+			const lon = building.get("lon");
+			for (const room of rooms[i]) {
+				 {
+					 const seats = room.get("seats");
+					 const number = room.get("number");
+					 const type = room.get("type");
+					 const furniture = room.get("furniture");
+					 const href = room.get("href");
+					 if (
+						 fullName !== undefined &&
+						 shortName !== undefined &&
+						 address !== undefined &&
+						 seats !== undefined &&
+						 !isNaN(parseInt(seats, 10)) &&
+						 type !== undefined &&
+						 furniture !== undefined &&
+						 href !== undefined &&
+						 number !== undefined &&
+						 lat !== undefined &&
+						 lon !== undefined
+					 ) {
+						 validRooms.push(
+							 new Room(fullName, shortName,
+								 number,
+								 `${shortName}_${number}`,
+								 address,
+								 Number(lat),
+								 Number(lon),
+								 parseInt(seats, 10),
+								 type,
+								 furniture,
+								 href)
+						 );
+					 }
+				}
+			}
+			i++;
+		}
+		return validRooms;
+	}
+
 	public getBuildingsOrRooms(validTable: ChildNode, fn: any): Map<string, string>[] {
 		const buildingsOrRooms: Map<string, string>[] = [];
 		const recurseNode = (node: ChildNode): void => {
@@ -71,6 +120,23 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		}
 		recurseNode(validTable);
 		return buildingsOrRooms;
+	}
+
+	public async getRoomsFromZip(zipContent: JSZip, building: Map<string, string>): Promise<Map<string, string>[]> {
+		const path = building.get("path");
+		if (path === undefined) {
+			return [];
+		}
+		const fixPath = 2;
+		const buildingHTML = zipContent.file(path.slice(fixPath));
+		if (!buildingHTML) {
+			return [];
+		}
+		const validTables = await this.getTables(buildingHTML);
+		if (validTables.length === 0) {
+			return [];
+		}
+		return this.getBuildingsOrRooms(validTables[0], this.getRoom);
 	}
 
 	public async getBuildingsFromZip(zipContent: JSZip): Promise<Map<string, string>[]> {

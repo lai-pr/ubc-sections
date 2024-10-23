@@ -115,6 +115,50 @@ export default class InsightFacadeHHelper {
 		return tables;
 	}
 
+	public getRoom(roomInfos: ChildNode[]): Map<string, string> {
+		const room = new Map<string, string>();
+		for (const roomInfo of roomInfos) {
+			if ("attrs" in roomInfo) {
+				const roomAttr = roomInfo.attrs.find(attr => attr.name === "class")?.value;
+				const roomInfoChild = roomInfo.childNodes;
+				if (roomAttr?.includes("views-field-field-room-number")) {
+					const anchor = roomInfoChild.find(childNode => childNode.nodeName === "a");
+					if (anchor !== undefined && "childNodes" in anchor) {
+						const roomNumberObj = anchor.childNodes.find(childNode => childNode.nodeName === "#text");
+						if (roomNumberObj !== undefined && "value" in roomNumberObj) {
+							room.set("number", roomNumberObj.value.trim());
+						}
+					}
+				} else if (roomAttr?.includes("views-field-nothing")) {
+					const anchor = roomInfoChild.find(childNode => childNode.nodeName === "a");
+					if (anchor !== undefined && "attrs" in anchor) {
+						const hrefObj = anchor.attrs.find(attr => attr.name === "href");
+						if (hrefObj !== undefined && "value" in hrefObj) {
+							room.set("href", hrefObj.value.trim());
+						}
+					}
+				}
+				else if (roomAttr?.includes("views-field-field-room-capacity")) {
+					const capacityObj = roomInfoChild.find(childNode => childNode.nodeName === "#text");
+					if (capacityObj !== undefined && "value" in capacityObj) {
+						room.set("seats", capacityObj.value.trim());
+					}
+				} else if(roomAttr?.includes("views-field-field-room-furniture")) {
+					const furnitureObj = roomInfoChild.find(childNode => childNode.nodeName === "#text");
+					if (furnitureObj !== undefined && "value" in furnitureObj) {
+						room.set("furniture", furnitureObj.value.trim());
+					}
+				} else if (roomAttr?.includes("views-field-field-room-type")) {
+					const typeObj = roomInfoChild.find(childNode => childNode.nodeName === "#text");
+					if (typeObj !== undefined && "value" in typeObj) {
+						room.set("type", typeObj.value.trim());
+					}
+				}
+			}
+		}
+		return room;
+	}
+
 	public getBuilding(buildingInfos: ChildNode[]): Map<string, string> {
 		const building = new Map<string, string>();
 		for (const buildingInfo of buildingInfos) {
