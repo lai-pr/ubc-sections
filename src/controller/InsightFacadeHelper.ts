@@ -8,19 +8,20 @@ import {
 	Neg,
 	Options,
 	Query,
-	ResultTooLargeError,
+	ResultTooLargeError, Room,
 	SComp,
 	Section,
 } from "./IInsightFacade";
 import JSZip from "jszip";
 import InsightFacadeHHelper from "./InsightFacadeHHelper";
+import {ChildNode} from "parse5/dist/tree-adapters/default";
 
 export default class InsightFacadeHelper extends InsightFacadeHHelper {
 	public async validateInputs(id: string, kind: InsightDatasetKind): Promise<void> {
 		if (id.trim() === "" || id.includes("_")) {
 			throw new InsightError("invalid id argument to addDataset");
 		}
-		if (kind !== InsightDatasetKind.Sections) {
+		if (kind !== InsightDatasetKind.Sections && kind !== InsightDatasetKind.Rooms) {
 			throw new InsightError("invalid kind argument to addDataset");
 		}
 		this.datasets = await this.readDisk();
@@ -29,14 +30,7 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		}
 	}
 
-	public async getCoursesFromZip(content: string): Promise<any[]> {
-		const zip = new JSZip();
-		let zipContent;
-		try {
-			zipContent = await zip.loadAsync(content, { base64: true });
-		} catch (_) {
-			throw new InsightError("invalid content argument to addDataset");
-		}
+	public async getCoursesFromZip(zipContent: JSZip): Promise<any[]> {
 		const coursesFolder = zipContent.folder("courses");
 		if (!coursesFolder) {
 			throw new InsightError("invalid content argument to addDataset");
@@ -62,6 +56,33 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		} else {
 			return parsedCourses;
 		}
+	}
+
+	public getBuildingsOrRooms(validTable: ChildNode, fn: any): Map<string, string>[] {
+		const buildingsOrRooms: Map<string, string>[] = [];
+		const recurseNode = (node: ChildNode): void => {
+			if (node.nodeName === "tr") {
+				const buildingInfos = node.childNodes.filter(childNode => childNode.nodeName === "td");
+				buildingsOrRooms.push(fn(buildingInfos));
+			}
+			if ("childNodes" in node) {
+				node.childNodes.forEach(childNode => recurseNode(childNode));
+			}
+		}
+		recurseNode(validTable);
+		return buildingsOrRooms;
+	}
+
+	public async getBuildingsFromZip(zipContent: JSZip): Promise<Map<string, string>[]> {
+		const datasetHTML = zipContent.file("index.htm");
+		if (!datasetHTML) {
+			throw new InsightError("invalid content argument to addDataset");
+		}
+		const validTables = await this.getTables(datasetHTML);
+		if (validTables.length ===  0) {
+			throw new InsightError("Invalid content argument to addDataset: no valid table")
+		}
+		return this.getBuildingsOrRooms(validTables[0], this.getBuilding);
 	}
 
 	public getValidSections(validCourses: any[]): Section[] {

@@ -8,6 +8,7 @@ import {
 	Query,
 } from "./IInsightFacade";
 import InsightFacadeHelper from "./InsightFacadeHelper";
+import JSZip from "jszip";
 
 /**
  * This is the main programmatic entry point for the project.
@@ -17,10 +18,25 @@ import InsightFacadeHelper from "./InsightFacadeHelper";
 export default class InsightFacade extends InsightFacadeHelper implements IInsightFacade {
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
 		await this.validateInputs(id, kind);
-		const courses = await this.getCoursesFromZip(content);
-		const coursesWithResult = courses.filter((course) => course?.result !== undefined);
-		const validSections = this.getValidSections(coursesWithResult);
-		this.datasets.set(id, { kd: kind, sec: validSections });
+		const zip = new JSZip();
+		let zipContent: JSZip;
+		try {
+			zipContent = await zip.loadAsync(content, { base64: true });
+		} catch (_) {
+			throw new InsightError("invalid content argument to addDataset");
+		}
+		let validContent;
+		if (kind === InsightDatasetKind.Sections) {
+			const courses = await this.getCoursesFromZip(zipContent);
+			const coursesWithResult = courses.filter((course) => course?.result !== undefined);
+			validContent = this.getValidSections(coursesWithResult);
+		} else {
+			const buildings = await this.getBuildingsFromZip(zipContent);
+			if (buildings.length === 0) {
+				throw new InsightError("invalid content argument to addDataset");
+			}
+		}
+		this.datasets.set(id, { kd: kind, content: validContent });
 		await this.writeDisk();
 		return Array.from(this.datasets.keys());
 	}
