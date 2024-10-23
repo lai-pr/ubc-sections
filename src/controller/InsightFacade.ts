@@ -35,6 +35,19 @@ export default class InsightFacade extends InsightFacadeHelper implements IInsig
 			if (buildings.length === 0) {
 				throw new InsightError("invalid content argument to addDataset");
 			}
+			const buildingsWithLocationPromises = buildings.map(async building => {
+				const address = building.get("address");
+				if (address !== undefined) {
+					const encodedAddress = encodeURIComponent(address);
+					const location = await this.getRequest(`http://cs310.students.cs.ubc.ca:11316/api/v1/project_team207/${encodedAddress}`);
+					if (location?.lat !== undefined && location?.lon !== undefined) {
+						building.set("lat", location.lat);
+						building.set("lon", location.lon);
+					}
+				}
+				return building;
+			})
+			const buildingsWithLocation = await Promise.all(buildingsWithLocationPromises);
 		}
 		this.datasets.set(id, { kd: kind, content: validContent });
 		await this.writeDisk();

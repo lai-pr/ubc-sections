@@ -59,6 +59,22 @@ export default class InsightFacadeHHelper {
 		);
 	}
 
+	public async getRequest(url: string): Promise<any> {
+		return new Promise((resolve, reject) => {
+			http.get(url, (res) => {
+				let rawData = '';
+				res.on("data", (chunk) => {
+					rawData += chunk;
+				});
+				res.on("end", () => {
+					resolve(JSON.parse(rawData));
+				})
+			}).on("error", (err) => {
+				reject(err);
+			});
+		})
+	}
+
 	public validateTable(table: ChildNode): boolean {
 		let flag = false;
 		const recurseNode = (node: ChildNode): void => {
