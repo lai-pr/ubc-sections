@@ -110,7 +110,12 @@ export interface Neg {
 
 export interface Options {
 	COLUMNS: string[];
-	ORDER?: string;
+	ORDER?: string | Order;
+}
+
+export interface Order {
+	dir: "UP" | "DOWN";
+	keys: string[];
 }
 
 export enum InsightDatasetKind {

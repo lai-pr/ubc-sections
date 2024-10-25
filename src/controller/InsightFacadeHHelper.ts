@@ -1,4 +1,4 @@
-import { InsightError, InsightResult, Section } from "./IInsightFacade";
+import {InsightError, InsightResult, Order, Section} from "./IInsightFacade";
 import fs from "fs-extra";
 import {ChildNode} from "parse5/dist/tree-adapters/default";
 import {JSZipObject} from "jszip";
@@ -8,8 +8,8 @@ import http from "node:http";
 export default class InsightFacadeHHelper {
 	protected datasetID: string;
 	protected datasets: Map<string, any>;
-	protected readonly sfields: string[];
-	protected readonly mfields: string[];
+	protected sfields: string[];
+	protected mfields: string[];
 	private readonly path: string;
 	protected queryDataset: Section[];
 
@@ -30,8 +30,8 @@ export default class InsightFacadeHHelper {
 	constructor() {
 		this.datasets = new Map<string, any>();
 		this.datasetID = "";
-		this.sfields = ["dept", "id", "instructor", "title", "uuid"];
-		this.mfields = ["avg", "pass", "fail", "audit", "year"];
+		this.sfields = [];
+		this.mfields = [];
 		this.queryDataset = [];
 		this.path = "./data/loadedDatasets.json";
 	}
@@ -193,7 +193,7 @@ export default class InsightFacadeHHelper {
 		return building;
 	}
 
-	public validateKey(s: string, fields: string[]): boolean {
+	public validateKey(s: string, fields: string): boolean {
 		const keyParts = 2;
 		if (s.split("_").length !== keyParts) {
 			throw new InsightError("invalid key");
@@ -205,10 +205,21 @@ export default class InsightFacadeHHelper {
 			}
 			this.datasetID = idstring;
 			this.queryDataset = this.datasets.get(idstring).content;
+			if (this.datasets.get(idstring).kd === "sections") {
+				this.sfields = ['dept', 'id', 'instructor', 'title', 'uuid'];
+				this.mfields = ['avg', 'pass', 'fail', 'audit', 'year'];
+			} else if (this.datasets.get(idstring).kd === "rooms") {
+				this.sfields = ['fullname', 'shortname', 'number', 'name', 'address', 'type', 'furniture', 'href'];
+				this.mfields = ['lat', 'lon', 'seats'];
+			}
 		} else if (this.datasetID !== idstring) {
 			throw new InsightError("query refers to multiple datasets");
 		}
-		return fields.includes(field);
+		if (fields === "sfields") {
+			return this.sfields.includes(field);
+		} else {
+			return this.mfields.includes(field);
+		}
 	}
 
 	public performSComp(sfield: keyof Section, val: string): Set<Section> {
@@ -273,17 +284,45 @@ export default class InsightFacadeHHelper {
 		return differencedSets;
 	}
 
-	public orderResult(result: InsightResult[], order: string): InsightResult[] {
+	public orderResultString(result: InsightResult[], order: string): InsightResult[] {
 		return result.sort((a, b) => {
 			const aOrder = a[order];
 			const bOrder = b[order];
 			if (typeof aOrder === "number" && typeof bOrder === "number") {
 				return aOrder - bOrder;
-			} else if (typeof aOrder === "string" && typeof bOrder === "string") {
-				return aOrder.localeCompare(bOrder); // change
 			} else {
-				return 0;
+				return aOrder < bOrder ? -1 : 1;
 			}
 		});
+	}
+
+	public orderResult(result: InsightResult[], order: Order): InsightResult[] {
+		let i: number;
+		const sortResults = (a: InsightResult, b: InsightResult, key: string): number => {
+			const aOrder = a[key];
+			const bOrder = b[key];
+			if (aOrder === bOrder && i < order.keys.length) {
+				return sortResults(a, b, order.keys[++i]);
+			}
+			if (order.dir === "UP") {
+				if (typeof aOrder === "number" && typeof bOrder === "number") {
+					return aOrder - bOrder;
+				} else {
+					return aOrder < bOrder ? -1 : 1;
+				}
+			} else if(order.dir === "DOWN") {
+				if (typeof aOrder === "number" && typeof bOrder === "number") {
+					return bOrder - aOrder;
+				} else {
+					return aOrder >  bOrder ? -1 : 1;
+				}
+			} else {
+				throw new InsightError("invalid dir in ORDER");
+			}
+		}
+		return result.sort((a, b) => {
+			i = 0;
+			return sortResults(a, b, order.keys[i]);
+		})
 	}
 }
