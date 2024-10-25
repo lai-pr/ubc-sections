@@ -1,5 +1,10 @@
 import { InsightError, InsightResult, Section } from "./IInsightFacade";
 import fs from "fs-extra";
+import {ChildNode} from "parse5/dist/tree-adapters/default";
+import {JSZipObject} from "jszip";
+import {parse} from "parse5";
+import http from "node:http";
+
 export default class InsightFacadeHHelper {
 	protected datasetID: string;
 	protected datasets: Map<string, any>;
@@ -54,6 +59,140 @@ export default class InsightFacadeHHelper {
 		);
 	}
 
+	public async getRequest(url: string): Promise<any> {
+		return new Promise((resolve, reject) => {
+			http.get(url, (res) => {
+				let rawData = '';
+				res.on("data", (chunk) => {
+					rawData += chunk;
+				});
+				res.on("end", () => {
+					resolve(JSON.parse(rawData));
+				})
+			}).on("error", (err) => {
+				reject(err);
+			});
+		})
+	}
+
+	public validateTable(table: ChildNode): boolean {
+		let flag = false;
+		const recurseNode = (node: ChildNode): void => {
+			if (node.nodeName === "td") {
+				const tdClass = node.attrs.find(attr => attr.name === "class");
+				if (tdClass?.value.includes("views-field")) {
+					flag = true;
+					return;
+				}
+			}
+			if ("childNodes" in node) {
+				node.childNodes.forEach(childNode => recurseNode(childNode));
+			}
+		}
+		recurseNode(table);
+		return flag;
+	}
+
+	public async getTables(file: JSZipObject): Promise<ChildNode[]> {
+		const document = parse(await file.async("string"));
+		const html = document.childNodes.filter(childNode => childNode.nodeName === "html")[0];
+		let bodyArr: ChildNode[] = [];
+		if ("childNodes" in html) {
+			bodyArr = html.childNodes.filter(childNode => childNode.nodeName === "body");
+		}
+		const body = bodyArr[0];
+		const tables: ChildNode[] = [];
+		const recurseNode = (node: ChildNode): void => {
+			if (node.nodeName === "table" && this.validateTable(node)) {
+				tables.push(node);
+				return;
+			}
+			if ("childNodes" in node) {
+				node.childNodes.forEach(childNode => recurseNode(childNode));
+			}
+		}
+		recurseNode(body);
+		return tables;
+	}
+
+	public getRoom(roomInfos: ChildNode[]): Map<string, string> {
+		const room = new Map<string, string>();
+		for (const roomInfo of roomInfos) {
+			if ("attrs" in roomInfo) {
+				const roomAttr = roomInfo.attrs.find(attr => attr.name === "class")?.value;
+				const roomInfoChild = roomInfo.childNodes;
+				if (roomAttr?.includes("views-field-field-room-number")) {
+					const anchor = roomInfoChild.find(childNode => childNode.nodeName === "a");
+					if (anchor !== undefined && "childNodes" in anchor) {
+						const roomNumberObj = anchor.childNodes.find(childNode => childNode.nodeName === "#text");
+						if (roomNumberObj !== undefined && "value" in roomNumberObj) {
+							room.set("number", roomNumberObj.value.trim());
+						}
+					}
+				} else if (roomAttr?.includes("views-field-nothing")) {
+					const anchor = roomInfoChild.find(childNode => childNode.nodeName === "a");
+					if (anchor !== undefined && "attrs" in anchor) {
+						const hrefObj = anchor.attrs.find(attr => attr.name === "href");
+						if (hrefObj !== undefined && "value" in hrefObj) {
+							room.set("href", hrefObj.value.trim());
+						}
+					}
+				}
+				else if (roomAttr?.includes("views-field-field-room-capacity")) {
+					const capacityObj = roomInfoChild.find(childNode => childNode.nodeName === "#text");
+					if (capacityObj !== undefined && "value" in capacityObj) {
+						room.set("seats", capacityObj.value.trim());
+					}
+				} else if(roomAttr?.includes("views-field-field-room-furniture")) {
+					const furnitureObj = roomInfoChild.find(childNode => childNode.nodeName === "#text");
+					if (furnitureObj !== undefined && "value" in furnitureObj) {
+						room.set("furniture", furnitureObj.value.trim());
+					}
+				} else if (roomAttr?.includes("views-field-field-room-type")) {
+					const typeObj = roomInfoChild.find(childNode => childNode.nodeName === "#text");
+					if (typeObj !== undefined && "value" in typeObj) {
+						room.set("type", typeObj.value.trim());
+					}
+				}
+			}
+		}
+		return room;
+	}
+
+	public getBuilding(buildingInfos: ChildNode[]): Map<string, string> {
+		const building = new Map<string, string>();
+		for (const buildingInfo of buildingInfos) {
+			if ("attrs" in buildingInfo) {
+				const buildingAttr = buildingInfo.attrs.find(attr => attr.name === "class")?.value;
+				const buildingInfoChild = buildingInfo.childNodes;
+				if (buildingAttr?.includes("views-field-field-building-code")) {
+					const shortNameObj = buildingInfoChild.find(childNode => childNode.nodeName === "#text");
+					if (shortNameObj !== undefined && "value" in shortNameObj) {
+						building.set("shortname", shortNameObj.value.trim());
+					}
+				} else if (buildingAttr?.includes("views-field-title")) {
+					const fullNameObj = buildingInfoChild.find(childNode => childNode.nodeName === "a");
+					if (fullNameObj !== undefined &&
+						"childNodes" in fullNameObj &&
+						"value" in fullNameObj.childNodes[0]) {
+						building.set("fullname", fullNameObj.childNodes[0].value);
+						const hrefObj = fullNameObj.attrs.find(attr => attr.name === "href");
+						if (hrefObj !== undefined && "value" in hrefObj) {
+							building.set("path", hrefObj.value.trim());
+						}
+					}
+				}
+				else if (buildingAttr?.includes("views-field-field-building-address")) {
+					const addressObj = buildingInfoChild.find(childNode => childNode.nodeName === "#text");
+					if (addressObj !== undefined && "value" in addressObj) {
+						building.set("address", addressObj.value.trim());
+					}
+				}
+			}
+		}
+		return building;
+	}
+
 	public validateKey(s: string, fields: string[]): boolean {
 		const keyParts = 2;
 		if (s.split("_").length !== keyParts) {
@@ -65,7 +204,7 @@ export default class InsightFacadeHHelper {
 				throw new InsightError("query doesn't refer to any dataset");
 			}
 			this.datasetID = idstring;
-			this.queryDataset = this.datasets.get(idstring).sec;
+			this.queryDataset = this.datasets.get(idstring).content;
 		} else if (this.datasetID !== idstring) {
 			throw new InsightError("query refers to multiple datasets");
 		}
@@ -141,7 +280,7 @@ export default class InsightFacadeHHelper {
 			if (typeof aOrder === "number" && typeof bOrder === "number") {
 				return aOrder - bOrder;
 			} else if (typeof aOrder === "string" && typeof bOrder === "string") {
-				return aOrder.localeCompare(bOrder);
+				return aOrder.localeCompare(bOrder); // change
 			} else {
 				return 0;
 			}
