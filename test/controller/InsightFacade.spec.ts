@@ -486,5 +486,6 @@ describe("InsightFacade", function () {
 			checkQuery
 		);
 		it("[valid/valid_query_11.json] Query with not inside not", checkQuery);
+		it("[valid/valid_order_obj.json] Query with ORDER using object instead of string", checkQuery);
 	});
 });

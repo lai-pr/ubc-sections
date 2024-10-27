@@ -15,6 +15,7 @@ import {
 import JSZip from "jszip";
 import InsightFacadeHHelper from "./InsightFacadeHHelper";
 import {ChildNode} from "parse5/dist/tree-adapters/default";
+import Decimal from "decimal.js";
 
 export default class InsightFacadeHelper extends InsightFacadeHHelper {
 	public async validateInputs(id: string, kind: InsightDatasetKind): Promise<void> {
@@ -68,38 +69,38 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 			const lat = building.get("lat");
 			const lon = building.get("lon");
 			for (const room of rooms[i]) {
-				 {
-					 const seats = room.get("seats");
-					 const number = room.get("number");
-					 const type = room.get("type");
-					 const furniture = room.get("furniture");
-					 const href = room.get("href");
-					 if (
-						 fullName !== undefined &&
-						 shortName !== undefined &&
-						 address !== undefined &&
-						 seats !== undefined &&
-						 !isNaN(parseInt(seats, 10)) &&
-						 type !== undefined &&
-						 furniture !== undefined &&
-						 href !== undefined &&
-						 number !== undefined &&
-						 lat !== undefined &&
-						 lon !== undefined
-					 ) {
-						 validRooms.push(
-							 new Room(fullName, shortName,
-								 number,
-								 `${shortName}_${number}`,
-								 address,
-								 Number(lat),
-								 Number(lon),
-								 parseInt(seats, 10),
-								 type,
-								 furniture,
-								 href)
-						 );
-					 }
+				{
+					const seats = room.get("seats");
+					const number = room.get("number");
+					const type = room.get("type");
+					const furniture = room.get("furniture");
+					const href = room.get("href");
+					if (
+						fullName !== undefined &&
+						shortName !== undefined &&
+						address !== undefined &&
+						seats !== undefined &&
+						!isNaN(parseInt(seats, 10)) &&
+						type !== undefined &&
+						furniture !== undefined &&
+						href !== undefined &&
+						number !== undefined &&
+						lat !== undefined &&
+						lon !== undefined
+					) {
+						validRooms.push(
+							new Room(fullName, shortName,
+								number,
+								`${shortName}_${number}`,
+								address,
+								Number(lat),
+								Number(lon),
+								parseInt(seats, 10),
+								type,
+								furniture,
+								href)
+						);
+					}
 				}
 			}
 			i++;
@@ -190,7 +191,7 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		}
 		const skey: string = Object.keys(svalue)[0];
 		if (
-			this.validateKey(skey, this.sfields) &&
+			this.validateKey(skey, "sfields") &&
 			typeof svalue[skey] === "string" &&
 			!svalue[skey].slice(1, -1).includes("*")
 		) {
@@ -208,7 +209,7 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 			throw new InsightError("mcomp contains multiple keys");
 		}
 		const mkey = Object.keys(mvalue)[0];
-		if (this.validateKey(mkey, this.mfields) && typeof mvalue[mkey] === "number") {
+		if (this.validateKey(mkey, "mfields") && typeof mvalue[mkey] === "number") {
 			return this.performMComp(
 				mkey.split("_")[1] as keyof Section,
 				mvalue[mkey],
@@ -262,7 +263,7 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		throw new InsightError("invalid query keys");
 	}
 
-	private validateOptions(options: Options): string[] {
+	private validateOptions(options: Options): void {
 		const noOptions = 2;
 		if (Object.keys(options).length > noOptions) {
 			throw new InsightError("invalid query keys");
@@ -277,22 +278,20 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		if (!Array.isArray(columns) || columns.length === 0) {
 			throw new InsightError("empty columns");
 		}
-		for (const column of columns) {
-			if (!this.validateKey(column, this.sfields) && !this.validateKey(column, this.mfields)) {
-				throw new InsightError("invalid key");
-			}
-		}
 		if (options?.ORDER !== undefined) {
-			const order: string = options.ORDER;
-			if (!this.validateKey(order, this.sfields) && !this.validateKey(order, this.mfields)) {
-				throw new InsightError("invalid key");
-			}
-			if (!columns.includes(order)) {
+			const order= options.ORDER;
+			if (typeof order === "string" && !options.COLUMNS.includes(order)) {
 				throw new InsightError("order key is not present in column");
+			} else if(typeof order === "object") {
+				for (const key of order.keys) {
+					if (!options.COLUMNS.includes(key)) {
+						throw new InsightError("order key is not present in column");
+					}
+				}
 			}
 		}
-		return columns;
 	}
+
 
 	public validateQuery(q: Query): InsightResult[] {
 		if (q?.WHERE === undefined) {
@@ -301,26 +300,33 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		if (q?.OPTIONS === undefined) {
 			throw new InsightError("query missing options");
 		}
-		const queryValidKeysNo = 2;
-		if (Object.keys(q).length !== queryValidKeysNo) {
-			throw new InsightError("invalid query keys");
+		const options = 2;
+		if (Object.keys(q).length !== options) {
+			throw new InsightError("incorrect options in query");
 		}
-		const validOptions = this.validateOptions(q.OPTIONS);
-		const validFilter = Object.keys(q.WHERE).length === 0 ? this.queryDataset : this.validateFilter(q.WHERE);
+		this.validateOptions(q.OPTIONS);
 		let result: InsightResult[] = [];
-		for (const section of validFilter) {
-			const queriedSection: Record<string, string | number> = {};
-			for (const column of validOptions) {
-				queriedSection[column] = section[column.split("_")[1] as keyof Section];
+		for (const column of q.OPTIONS.COLUMNS) {
+			if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
+				throw new InsightError("column contains invalid key");
 			}
-			result.push(queriedSection);
+		}
+		const validFilter = Object.keys(q.WHERE).length === 0 ? this.queryDataset : this.validateFilter(q.WHERE);
+		for (const section of validFilter) {
+			const queriedResult: Record<string, string | number> = {};
+			for (const column of q.OPTIONS.COLUMNS) {
+				queriedResult[column] = section[column.split("_")[1] as keyof Section];
+			}
+			result.push(queriedResult);
 		}
 		const tooLarge = 5000;
 		if (result.length >= tooLarge) {
 			throw new ResultTooLargeError("result is too large");
 		}
-		{
-			if (q.OPTIONS?.ORDER !== undefined) {
+		if (q.OPTIONS?.ORDER !== undefined) {
+			if (typeof q.OPTIONS.ORDER === "string") {
+				result = this.orderResultString(result, q.OPTIONS.ORDER);
+			} else {
 				result = this.orderResult(result, q.OPTIONS.ORDER);
 			}
 		}
