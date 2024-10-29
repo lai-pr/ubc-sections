@@ -345,4 +345,24 @@ export default class InsightFacadeHHelper {
 		}
 		return HashMap
 	}
+
+	public transformMax(dataset: Section[] | Set<Section>, valid_fields: string[], apply_name: string): Map<string, number> {
+        var HashMap = new Map<string, number>();
+        for (const entry of dataset) {
+            const filtered_entry = valid_fields.map(key  => entry[key as SectionKey])
+            const keys_concat_string = filtered_entry.join("|");
+            const field = apply_name.split("_")[1] as SectionKey;
+            const entry_value = entry[field] as number;
+            const hashmap_value = HashMap.get(keys_concat_string) as number
+
+            if (HashMap.has(keys_concat_string)) {
+                if (hashmap_value < entry_value) {
+                    HashMap.set(keys_concat_string, entry_value);
+                }
+            } else {
+                HashMap.set(keys_concat_string, entry_value);
+            }
+        }
+        return HashMap
+    }
 }

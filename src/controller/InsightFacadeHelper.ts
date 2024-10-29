@@ -301,24 +301,25 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		if (q?.OPTIONS === undefined) {
 			throw new InsightError("query missing options");
 		}
-		// const options = 2;
+		// const options = 3;
 		// if (Object.keys(q).length !== options) {
 		// 	throw new InsightError("incorrect options in query");
 		// }
 		this.validateOptions(q.OPTIONS);
 		let result: InsightResult[] = [];
-		// for (const column of q.OPTIONS.COLUMNS) {
-		// 	if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
-		// 		throw new InsightError("column contains invalid key");
-		// 	}
-		// }
+
+		for (const column of q.OPTIONS.COLUMNS) {
+			if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
+				throw new InsightError("column contains invalid key");
+			}
+		}
 		const validFilter = Object.keys(q.WHERE).length === 0 ? this.queryDataset : this.validateFilter(q.WHERE);
         if (q.TRANSFORMATIONS !== undefined) {
 			const GROUP = q.TRANSFORMATIONS.GROUP;
 			const APPLY = q.TRANSFORMATIONS.APPLY
-			const dataset = validFilter
+			const dataset = this.datasets.get(GROUP[0].split("_")[0]).content
 			const valid_fields = GROUP.map(group_individual => group_individual.split("_")[1]);
-			var HashMap: Map<string, number>;
+			var HashMap: Map<string, number> = new Map();
 			var parsed_json_array: InsightResult[] = []
 
 			for (const apply of APPLY) {
@@ -327,8 +328,12 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
                 const apply_token = Object.keys(apply_rule)[0];
                 const apply_name = apply_rule[apply_token as ApplyToken];
 
-				HashMap = this.transformMin(dataset, valid_fields, apply_name)
-
+				if (apply_token == "MIN") {
+					HashMap = this.transformMin(dataset, valid_fields, apply_name)
+				}
+				if (apply_token == "MAX") {
+					HashMap = this.transformMax(dataset, valid_fields, apply_name)
+				}
 
 				for (let [key, value] of HashMap.entries()) {
 					const result: string[] = key.split("|");
