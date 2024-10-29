@@ -458,4 +458,28 @@ export default class InsightFacadeHHelper {
 		}
 		return CountHashMap;
 	}
+
+	public transformSum(
+		dataset: Section[] | Set<Section>,
+		valid_fields: string[],
+		apply_name: string
+	): Map<string, number> {
+		var SumHashMap = new Map<string, number>();
+		for (const entry of dataset) {
+			const filtered_entry = valid_fields.map((key) => entry[key as SectionKey]);
+			const keys_concat_string = filtered_entry.join("|");
+			const field = apply_name.split("_")[1] as SectionKey;
+			const entry_value = entry[field] as number;
+			const sumhashmap_value = SumHashMap.get(keys_concat_string) as number;
+
+			if (SumHashMap.has(keys_concat_string)) {
+				const new_sum = sumhashmap_value + entry_value
+				const new_sum_round = Number(new_sum.toFixed(2));
+				SumHashMap.set(keys_concat_string, new_sum_round);
+			} else {
+				SumHashMap.set(keys_concat_string, entry_value);
+			}
+		}
+		return SumHashMap;
+	}
 }

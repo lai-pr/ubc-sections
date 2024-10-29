@@ -351,7 +351,7 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 					HashMap = this.transformCount(dataset, valid_fields, apply_name);
 				}
 				if (apply_token == "SUM") {
-					HashMap = this.transformCount(dataset, valid_fields, apply_name);
+					HashMap = this.transformSum(dataset, valid_fields, apply_name);
 				}
 
 				for (let [key, value] of HashMap.entries()) {

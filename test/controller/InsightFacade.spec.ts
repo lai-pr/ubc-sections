@@ -493,10 +493,11 @@ describe("InsightFacade", function () {
 		it("[valid/valid_trans_max.json] Transformation query with MAX apply", checkQuery);
 		it("[valid/valid_trans_avg.json] Transformation query with AVG apply", checkQuery);
 		it("[valid/valid_trans_count.json] Transformation query with COUNT apply", checkQuery);
+		it("[valid/valid_trans_sum.json] Transformation query with SUM apply", checkQuery);
+		it("[valid/valid_trans_simple.json] Transformation simple query", checkQuery);
 		// it("[valid/valid_trans_complex.json] Transformation complex query", checkQuery);
 		// it("[valid/valid_trans_empty_apply.json] Transformations query with empty apply", checkQuery);
 		// it("[valid/valid_trans_multiple_apply.json] Transformation query with multiple apply", checkQuery);
 		// it("[valid/valid_trans_multiple_options.json] Tranformation complex query with multiple options for order, group and apply", checkQuery);
-		// it("[valid/valid_trans_simple.json] Transformation simple query", checkQuery);
 	});
 });
