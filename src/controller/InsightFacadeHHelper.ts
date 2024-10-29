@@ -4,6 +4,7 @@ import {ChildNode} from "parse5/dist/tree-adapters/default";
 import {JSZipObject} from "jszip";
 import {parse} from "parse5";
 import http from "node:http";
+import Decimal from "decimal.js";
 
 export default class InsightFacadeHHelper {
 	protected datasetID: string;
@@ -193,7 +194,7 @@ export default class InsightFacadeHHelper {
 		return building;
 	}
 
-	public validateKey(s: string, fields: string): boolean {
+	public validateKey(s: string, fields: string, ): boolean {
 		const keyParts = 2;
 		if (s.split("_").length !== keyParts) {
 			throw new InsightError("invalid key");
@@ -367,25 +368,31 @@ export default class InsightFacadeHHelper {
     }
 
 	public transformAverage(dataset: Section[] | Set<Section>, valid_fields: string[], apply_name: string): Map<string, number> {
-        var CountHashMap = new Map<string, number>();
+        var ArrayHashMap = new Map<string, number[]>();
         var AverageHashMap = new Map<string, number>();
         for (const entry of dataset) {
             const filtered_entry = valid_fields.map(key  => entry[key as SectionKey])
             const keys_concat_string = filtered_entry.join("|");
             const field = apply_name.split("_")[1] as SectionKey;
             const entry_value = entry[field] as number;
-            const counthashmap_value = CountHashMap.get(keys_concat_string) as number
-            const averagehashmap_value = AverageHashMap.get(keys_concat_string) as number
+            const arrayhashmap_value = ArrayHashMap.get(keys_concat_string) as number[]
 
             if (AverageHashMap.has(keys_concat_string)) {
-                const count = counthashmap_value
-                var new_count = count + 1
-                const average = averagehashmap_value
-                var new_average = ((count * average) + entry_value) / new_count
-                CountHashMap.set(keys_concat_string, new_count)
-                AverageHashMap.set(keys_concat_string, new_average)
+				arrayhashmap_value.push(entry_value)
+				let sum = new Decimal(0);
+				let count = 0;
+                for (let num of arrayhashmap_value) {
+					sum = sum.add(new Decimal(num))
+					count += 1
+				}
+				const new_average = sum.toNumber() / count
+				const new_average_round = Number(new_average.toFixed(2));
+                ArrayHashMap.set(keys_concat_string, arrayhashmap_value)
+                AverageHashMap.set(keys_concat_string, new_average_round)
             } else {
-                CountHashMap.set(keys_concat_string, 1)
+				const new_array: number[] = []
+				new_array.push(entry_value)
+                ArrayHashMap.set(keys_concat_string, new_array)
                 AverageHashMap.set(keys_concat_string, entry_value)
             }
         }
@@ -394,19 +401,45 @@ export default class InsightFacadeHHelper {
 
 	public transformCount(dataset: Section[] | Set<Section>, valid_fields: string[], apply_name: string): Map<string, number> {
         var CountHashMap = new Map<string, number>();
+		var VisitedHashMap = new Map<string, number[] | string[]>();
         for (const entry of dataset) {
             const filtered_entry = valid_fields.map(key  => entry[key as SectionKey])
             const keys_concat_string = filtered_entry.join("|");
             const field = apply_name.split("_")[1] as SectionKey;
-            const entry_value = entry[field] as number;
+            const entry_value = entry[field] as number | string;
             const counthashmap_value = CountHashMap.get(keys_concat_string) as number
 
             if (CountHashMap.has(keys_concat_string)) {
-                const count = counthashmap_value
-                var new_count = count + 1
-                CountHashMap.set(keys_concat_string, new_count)
+                var count = counthashmap_value
+				if (typeof entry_value === "string") {
+					const visitedhashmap_value = VisitedHashMap.get(keys_concat_string) as string[]
+					if (!visitedhashmap_value.includes(entry_value)) {
+						count += 1
+						CountHashMap.set(keys_concat_string, count)
+						visitedhashmap_value.push(entry_value)
+						VisitedHashMap.set(keys_concat_string, visitedhashmap_value)
+					} 
+				} else if (typeof entry_value === "number") {
+					const visitedhashmap_value = VisitedHashMap.get(keys_concat_string) as number[]
+					if (!visitedhashmap_value.includes(entry_value)) {
+						count += 1
+						CountHashMap.set(keys_concat_string, count)
+						visitedhashmap_value.push(entry_value)
+						VisitedHashMap.set(keys_concat_string, visitedhashmap_value)
+					}
+				}
             } else {
-                CountHashMap.set(keys_concat_string, 1)
+				if (typeof entry_value === "string") {
+					const new_visited_array: string[] = []
+					new_visited_array.push(entry_value)
+					VisitedHashMap.set(keys_concat_string, new_visited_array)
+					CountHashMap.set(keys_concat_string, 1)
+				} else if (typeof entry_value === "number") {
+					const new_visited_array: number[] = []
+					new_visited_array.push(entry_value)
+					VisitedHashMap.set(keys_concat_string, new_visited_array)
+					CountHashMap.set(keys_concat_string, 1)
+				}
             }
         }
         return CountHashMap

@@ -16,7 +16,6 @@ import {
 import JSZip from "jszip";
 import InsightFacadeHHelper from "./InsightFacadeHHelper";
 import {ChildNode} from "parse5/dist/tree-adapters/default";
-import Decimal from "decimal.js";
 
 export default class InsightFacadeHelper extends InsightFacadeHHelper {
 	public async validateInputs(id: string, kind: InsightDatasetKind): Promise<void> {
@@ -307,12 +306,6 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		// }
 		this.validateOptions(q.OPTIONS);
 		let result: InsightResult[] = [];
-
-		for (const column of q.OPTIONS.COLUMNS) {
-			if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
-				throw new InsightError("column contains invalid key");
-			}
-		}
 		const validFilter = Object.keys(q.WHERE).length === 0 ? this.queryDataset : this.validateFilter(q.WHERE);
         if (q.TRANSFORMATIONS !== undefined) {
 			const GROUP = q.TRANSFORMATIONS.GROUP;
@@ -322,6 +315,18 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 			var HashMap: Map<string, number> = new Map();
 			var parsed_json_array: InsightResult[] = []
 
+			const apply_names_array: string[] = []
+			for (let entry of APPLY) {
+				const apply_name = Object.keys(entry)[0]
+				apply_names_array.push(apply_name)
+			}
+			for (const column of q.OPTIONS.COLUMNS) {
+				if (apply_names_array.includes(column)) {
+					continue;
+				} else if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
+					throw new InsightError("column contains invalid key");
+				}
+			}
 			for (const apply of APPLY) {
 				const apply_key = Object.keys(apply)[0];
                 const apply_rule = apply[apply_key];
@@ -365,6 +370,11 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 			}
 			return result;
         }
+		for (const column of q.OPTIONS.COLUMNS) {
+			if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
+				throw new InsightError("column contains invalid key");
+			}
+		}
 		for (const section of validFilter) {
 			const queriedResult: Record<string, string | number> = {};
 			for (const column of q.OPTIONS.COLUMNS) {
