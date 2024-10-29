@@ -334,6 +334,9 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 				if (apply_token == "MAX") {
 					HashMap = this.transformMax(dataset, valid_fields, apply_name)
 				}
+				if (apply_token == "AVG") {
+					HashMap = this.transformAverage(dataset, valid_fields, apply_name)
+				}
 
 				for (let [key, value] of HashMap.entries()) {
 					const result: string[] = key.split("|");

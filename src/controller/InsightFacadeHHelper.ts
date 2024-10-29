@@ -365,4 +365,30 @@ export default class InsightFacadeHHelper {
         }
         return HashMap
     }
+
+	public transformAverage(dataset: Section[] | Set<Section>, valid_fields: string[], apply_name: string): Map<string, number> {
+        var CountHashMap = new Map<string, number>();
+        var AverageHashMap = new Map<string, number>();
+        for (const entry of dataset) {
+            const filtered_entry = valid_fields.map(key  => entry[key as SectionKey])
+            const keys_concat_string = filtered_entry.join("|");
+            const field = apply_name.split("_")[1] as SectionKey;
+            const entry_value = entry[field] as number;
+            const counthashmap_value = CountHashMap.get(keys_concat_string) as number
+            const averagehashmap_value = AverageHashMap.get(keys_concat_string) as number
+
+            if (AverageHashMap.has(keys_concat_string)) {
+                const count = counthashmap_value
+                var new_count = count + 1
+                const average = averagehashmap_value
+                var new_average = ((count * average) + entry_value) / new_count
+                CountHashMap.set(keys_concat_string, new_count)
+                AverageHashMap.set(keys_concat_string, new_average)
+            } else {
+                CountHashMap.set(keys_concat_string, 1)
+                AverageHashMap.set(keys_concat_string, entry_value)
+            }
+        }
+        return AverageHashMap
+    }
 }
