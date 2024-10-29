@@ -7,9 +7,9 @@ import {
 	ResultTooLargeError,
 } from "../../src/controller/IInsightFacade";
 import InsightFacade from "../../src/controller/InsightFacade";
-import {clearDisk, getContentFromArchives, loadTestQuery} from "../TestUtil";
+import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 
-import {expect, use} from "chai";
+import { expect, use } from "chai";
 import chaiAsPromised from "chai-as-promised";
 
 use(chaiAsPromised);
@@ -490,6 +490,7 @@ describe("InsightFacade", function () {
 
 		it("[valid/valid_rooms_query.json] Rooms query", checkQuery);
 		it("[valid/valid_trans_min.json] Transformation query with MIN apply", checkQuery);
+		it("[valid/valid_trans_max.json] Transformation query with MAX apply", checkQuery);
 		it("[valid/valid_trans_avg.json] Transformation query with AVG apply", checkQuery);
 		it("[valid/valid_trans_count.json] Transformation query with COUNT apply", checkQuery);
 		// it("[valid/valid_trans_complex.json] Transformation complex query", checkQuery);

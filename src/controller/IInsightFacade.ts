@@ -41,7 +41,7 @@ export class Section {
 	}
 }
 
-export type SectionKey = 'uuid' | 'id' | 'title' | 'instructor' | 'dept' | 'year' | 'avg' | 'pass' | 'fail' | 'audit';
+export type SectionKey = "uuid" | "id" | "title" | "instructor" | "dept" | "year" | "avg" | "pass" | "fail" | "audit";
 
 export class Room {
 	private readonly fullname: string;
@@ -92,15 +92,15 @@ export interface Query {
 export type Transformations = {
 	GROUP: string[];
 	APPLY: Apply[];
-}
+};
 
 export type Apply = {
 	[key: string]: ApplyRule;
-}
+};
 
 export type ApplyRule = {
 	[key in ApplyToken]: string;
-}
+};
 
 export type ApplyToken = "MAX" | "MIN" | "AVG" | "COUNT" | "SUM";
 
