@@ -391,4 +391,24 @@ export default class InsightFacadeHHelper {
         }
         return AverageHashMap
     }
+
+	public transformCount(dataset: Section[] | Set<Section>, valid_fields: string[], apply_name: string): Map<string, number> {
+        var CountHashMap = new Map<string, number>();
+        for (const entry of dataset) {
+            const filtered_entry = valid_fields.map(key  => entry[key as SectionKey])
+            const keys_concat_string = filtered_entry.join("|");
+            const field = apply_name.split("_")[1] as SectionKey;
+            const entry_value = entry[field] as number;
+            const counthashmap_value = CountHashMap.get(keys_concat_string) as number
+
+            if (CountHashMap.has(keys_concat_string)) {
+                const count = counthashmap_value
+                var new_count = count + 1
+                CountHashMap.set(keys_concat_string, new_count)
+            } else {
+                CountHashMap.set(keys_concat_string, 1)
+            }
+        }
+        return CountHashMap
+    }
 }
