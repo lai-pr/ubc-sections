@@ -1,0 +1,1318 @@
+{
+	"title": "Transformation query with MIN apply",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections_dept": "cpsc"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_title",
+				"sections_instructor",
+				"minPass"
+			]
+		},
+		"TRANSFORMATIONS": {
+			"GROUP": [
+				"sections_title",
+				"sections_instructor"
+			],
+			"APPLY": [
+				{
+					"minPass": {
+						"MIN": "sections_pass"
+					}
+				}
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "kiczales, gregor",
+			"minPass": 30
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "allen, meghan",
+			"minPass": 23
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "garcia, ronald",
+			"minPass": 43
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "aiello, william",
+			"minPass": 104
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "carter, paul martin",
+			"minPass": 6
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "",
+			"minPass": 47
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "little, james joseph",
+			"minPass": 87
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "mcgrenere, joanna",
+			"minPass": 30
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "greif, chen",
+			"minPass": 27
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "wolfman, steven",
+			"minPass": 256
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "berg, celina",
+			"minPass": 21
+		},
+		{
+			"sections_title": "comptn, progrmng",
+			"sections_instructor": "eiselt, kurt",
+			"minPass": 35
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "tsiknis, georgios",
+			"minPass": 12
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "cooper, kendra",
+			"minPass": 137
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "belleville, patrice",
+			"minPass": 17
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "",
+			"minPass": 20
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "allen, meghan",
+			"minPass": 14
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "wolfman, steven",
+			"minPass": 5
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "voll, kimberly",
+			"minPass": 68
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "woodham, robert",
+			"minPass": 91
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "dulat, margaret",
+			"minPass": 10
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "gao, xi",
+			"minPass": 145
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "tompkins, david a d",
+			"minPass": 58
+		},
+		{
+			"sections_title": "model comptn",
+			"sections_instructor": "eiselt, kurt",
+			"minPass": 106
+		},
+		{
+			"sections_title": "sftwr constructn",
+			"sections_instructor": "baniassad, elisa",
+			"minPass": 40
+		},
+		{
+			"sections_title": "sftwr constructn",
+			"sections_instructor": "carter, paul martin",
+			"minPass": 7
+		},
+		{
+			"sections_title": "sftwr constructn",
+			"sections_instructor": "murphy, gail",
+			"minPass": 10
+		},
+		{
+			"sections_title": "sftwr constructn",
+			"sections_instructor": "",
+			"minPass": 10
+		},
+		{
+			"sections_title": "sftwr constructn",
+			"sections_instructor": "allen, meghan",
+			"minPass": 23
+		},
+		{
+			"sections_title": "sftwr constructn",
+			"sections_instructor": "beschastnikh, ivan",
+			"minPass": 112
+		},
+		{
+			"sections_title": "sftwr constructn",
+			"sections_instructor": "eiselt, kurt",
+			"minPass": 78
+		},
+		{
+			"sections_title": "sftwr constructn",
+			"sections_instructor": "hutchinson, norman",
+			"minPass": 71
+		},
+		{
+			"sections_title": "sftwr constructn",
+			"sections_instructor": "feeley, michael",
+			"minPass": 21
+		},
+		{
+			"sections_title": "intro comp sys",
+			"sections_instructor": "feeley, michael",
+			"minPass": 40
+		},
+		{
+			"sections_title": "intro comp sys",
+			"sections_instructor": "",
+			"minPass": 40
+		},
+		{
+			"sections_title": "intro comp sys",
+			"sections_instructor": "warfield, andrew",
+			"minPass": 67
+		},
+		{
+			"sections_title": "intro comp sys",
+			"sections_instructor": "goldberg, murray",
+			"minPass": 62
+		},
+		{
+			"sections_title": "intro comp sys",
+			"sections_instructor": "tsiknis, georgios",
+			"minPass": 50
+		},
+		{
+			"sections_title": "intro comp sys",
+			"sections_instructor": "munzner, tamara",
+			"minPass": 57
+		},
+		{
+			"sections_title": "intro comp sys",
+			"sections_instructor": "darwish, mohammad mostafa",
+			"minPass": 88
+		},
+		{
+			"sections_title": "intro comp sys",
+			"sections_instructor": "acton, donald",
+			"minPass": 81
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "wolfman, steven",
+			"minPass": 53
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "cooper, kendra",
+			"minPass": 98
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "hu, alan",
+			"minPass": 29
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "khosravi, hassan",
+			"minPass": 107
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "",
+			"minPass": 41
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "voll, kimberly",
+			"minPass": 44
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "knorr, edwin max",
+			"minPass": 55
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "evans, william",
+			"minPass": 65
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "eiselt, kurt",
+			"minPass": 98
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "kotthoff, lars",
+			"minPass": 97
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "harvey, nicholas",
+			"minPass": 119
+		},
+		{
+			"sections_title": "basic alg&data",
+			"sections_instructor": "sheffer, alla",
+			"minPass": 25
+		},
+		{
+			"sections_title": "dta&alg elec eng",
+			"sections_instructor": "khosravi, hassan",
+			"minPass": 189
+		},
+		{
+			"sections_title": "dta&alg elec eng",
+			"sections_instructor": "",
+			"minPass": 119
+		},
+		{
+			"sections_title": "dta&alg elec eng",
+			"sections_instructor": "knorr, edwin max",
+			"minPass": 119
+		},
+		{
+			"sections_title": "basics comp syst",
+			"sections_instructor": "belleville, patrice",
+			"minPass": 112
+		},
+		{
+			"sections_title": "basics comp syst",
+			"sections_instructor": "",
+			"minPass": 104
+		},
+		{
+			"sections_title": "basics comp syst",
+			"sections_instructor": "hutchinson, norman",
+			"minPass": 104
+		},
+		{
+			"sections_title": "comptng life sci",
+			"sections_instructor": "mitchell, ian",
+			"minPass": 28
+		},
+		{
+			"sections_title": "comptng life sci",
+			"sections_instructor": "",
+			"minPass": 28
+		},
+		{
+			"sections_title": "comptng life sci",
+			"sections_instructor": "tsiknis, georgios",
+			"minPass": 32
+		},
+		{
+			"sections_title": "num comp alg prb",
+			"sections_instructor": "ascher, uri michael",
+			"minPass": 26
+		},
+		{
+			"sections_title": "num comp alg prb",
+			"sections_instructor": "",
+			"minPass": 26
+		},
+		{
+			"sections_title": "num comp alg prb",
+			"sections_instructor": "ascher, uri michael;greif, chen",
+			"minPass": 38
+		},
+		{
+			"sections_title": "num comp alg prb",
+			"sections_instructor": "rees, tyrone",
+			"minPass": 27
+		},
+		{
+			"sections_title": "num comp alg prb",
+			"sections_instructor": "greif, chen",
+			"minPass": 55
+		},
+		{
+			"sections_title": "num approx/discr",
+			"sections_instructor": "greif, chen",
+			"minPass": 22
+		},
+		{
+			"sections_title": "num approx/discr",
+			"sections_instructor": "",
+			"minPass": 14
+		},
+		{
+			"sections_title": "num approx/discr",
+			"sections_instructor": "ascher, uri michael",
+			"minPass": 33
+		},
+		{
+			"sections_title": "num approx/discr",
+			"sections_instructor": "mitchell, ian",
+			"minPass": 14
+		},
+		{
+			"sections_title": "num approx/discr",
+			"sections_instructor": "gelbart, michael",
+			"minPass": 64
+		},
+		{
+			"sections_title": "intr rel databse",
+			"sections_instructor": "tsiknis, georgios",
+			"minPass": 66
+		},
+		{
+			"sections_title": "intr rel databse",
+			"sections_instructor": "lakshmanan, laks",
+			"minPass": 114
+		},
+		{
+			"sections_title": "intr rel databse",
+			"sections_instructor": "",
+			"minPass": 46
+		},
+		{
+			"sections_title": "intr rel databse",
+			"sections_instructor": "ng, raymond tak-yan",
+			"minPass": 46
+		},
+		{
+			"sections_title": "intr rel databse",
+			"sections_instructor": "knorr, edwin max",
+			"minPass": 90
+		},
+		{
+			"sections_title": "intr rel databse",
+			"sections_instructor": "pottinger, rachel",
+			"minPass": 54
+		},
+		{
+			"sections_title": "intr rel databse",
+			"sections_instructor": "khosravi, hassan",
+			"minPass": 104
+		},
+		{
+			"sections_title": "intr sftwr eng",
+			"sections_instructor": "palyart-lamarche, marc",
+			"minPass": 156
+		},
+		{
+			"sections_title": "intr sftwr eng",
+			"sections_instructor": "baniassad, elisa",
+			"minPass": 75
+		},
+		{
+			"sections_title": "intr sftwr eng",
+			"sections_instructor": "",
+			"minPass": 22
+		},
+		{
+			"sections_title": "intr sftwr eng",
+			"sections_instructor": "holmes, reid",
+			"minPass": 139
+		},
+		{
+			"sections_title": "intr sftwr eng",
+			"sections_instructor": "allen, meghan",
+			"minPass": 22
+		},
+		{
+			"sections_title": "intr sftwr eng",
+			"sections_instructor": "wohlstadter, eric",
+			"minPass": 156
+		},
+		{
+			"sections_title": "intr sftwr eng",
+			"sections_instructor": "ernst, neil",
+			"minPass": 83
+		},
+		{
+			"sections_title": "intr sftwr eng",
+			"sections_instructor": "fritz, thomas",
+			"minPass": 62
+		},
+		{
+			"sections_title": "intr sftwr eng",
+			"sections_instructor": "shepherd, david",
+			"minPass": 76
+		},
+		{
+			"sections_title": "programmng langs",
+			"sections_instructor": "wolfman, steven",
+			"minPass": 36
+		},
+		{
+			"sections_title": "programmng langs",
+			"sections_instructor": "",
+			"minPass": 28
+		},
+		{
+			"sections_title": "programmng langs",
+			"sections_instructor": "de volder, kris",
+			"minPass": 32
+		},
+		{
+			"sections_title": "programmng langs",
+			"sections_instructor": "dunfield, joshua",
+			"minPass": 105
+		},
+		{
+			"sections_title": "programmng langs",
+			"sections_instructor": "eiselt, kurt",
+			"minPass": 73
+		},
+		{
+			"sections_title": "programmng langs",
+			"sections_instructor": "hutchinson, norman",
+			"minPass": 32
+		},
+		{
+			"sections_title": "func & logic prg",
+			"sections_instructor": "eiselt, kurt",
+			"minPass": 48
+		},
+		{
+			"sections_title": "func & logic prg",
+			"sections_instructor": "",
+			"minPass": 48
+		},
+		{
+			"sections_title": "func & logic prg",
+			"sections_instructor": "poole, david",
+			"minPass": 115
+		},
+		{
+			"sections_title": "func & logic prg",
+			"sections_instructor": "voll, kimberly",
+			"minPass": 86
+		},
+		{
+			"sections_title": "func & logic prg",
+			"sections_instructor": "sagaii, sara mahboubeh",
+			"minPass": 138
+		},
+		{
+			"sections_title": "comp hard&os",
+			"sections_instructor": "belleville, patrice",
+			"minPass": 34
+		},
+		{
+			"sections_title": "comp hard&os",
+			"sections_instructor": "acton, donald",
+			"minPass": 54
+		},
+		{
+			"sections_title": "comp hard&os",
+			"sections_instructor": "",
+			"minPass": 34
+		},
+		{
+			"sections_title": "comp hard&os",
+			"sections_instructor": "feeley, michael",
+			"minPass": 41
+		},
+		{
+			"sections_title": "comp hard&os",
+			"sections_instructor": "tsiknis, georgios",
+			"minPass": 89
+		},
+		{
+			"sections_title": "comp hard&os",
+			"sections_instructor": "warfield, andrew",
+			"minPass": 70
+		},
+		{
+			"sections_title": "comp hard&os",
+			"sections_instructor": "wolfman, steven",
+			"minPass": 68
+		},
+		{
+			"sections_title": "comp graphics",
+			"sections_instructor": "van de panne, michiel",
+			"minPass": 17
+		},
+		{
+			"sections_title": "comp graphics",
+			"sections_instructor": "pai, dinesh",
+			"minPass": 53
+		},
+		{
+			"sections_title": "comp graphics",
+			"sections_instructor": "",
+			"minPass": 30
+		},
+		{
+			"sections_title": "comp graphics",
+			"sections_instructor": "bridson, robert",
+			"minPass": 34
+		},
+		{
+			"sections_title": "comp graphics",
+			"sections_instructor": "munzner, tamara",
+			"minPass": 39
+		},
+		{
+			"sections_title": "comp graphics",
+			"sections_instructor": "sheffer, alla",
+			"minPass": 26
+		},
+		{
+			"sections_title": "comp graphics",
+			"sections_instructor": "bessmeltsev, mikhail",
+			"minPass": 65
+		},
+		{
+			"sections_title": "comp graphics",
+			"sections_instructor": "heidrich, wolfgang",
+			"minPass": 21
+		},
+		{
+			"sections_title": "internet comp",
+			"sections_instructor": "acton, donald",
+			"minPass": 40
+		},
+		{
+			"sections_title": "internet comp",
+			"sections_instructor": "hutchinson, norman",
+			"minPass": 68
+		},
+		{
+			"sections_title": "internet comp",
+			"sections_instructor": "",
+			"minPass": 59
+		},
+		{
+			"sections_title": "internet comp",
+			"sections_instructor": "krasic, charles",
+			"minPass": 53
+		},
+		{
+			"sections_title": "internet comp",
+			"sections_instructor": "vuong, son",
+			"minPass": 46
+		},
+		{
+			"sections_title": "internet comp",
+			"sections_instructor": "aiello, william",
+			"minPass": 64
+		},
+		{
+			"sections_title": "softwr eng proj",
+			"sections_instructor": "eiselt, kurt",
+			"minPass": 34
+		},
+		{
+			"sections_title": "softwr eng proj",
+			"sections_instructor": "",
+			"minPass": 34
+		},
+		{
+			"sections_title": "softwr eng proj",
+			"sections_instructor": "voll, kimberly",
+			"minPass": 47
+		},
+		{
+			"sections_title": "softwr eng proj",
+			"sections_instructor": "awad, ahmed",
+			"minPass": 74
+		},
+		{
+			"sections_title": "intr alg dsgn&an",
+			"sections_instructor": "belleville, patrice",
+			"minPass": 78
+		},
+		{
+			"sections_title": "intr alg dsgn&an",
+			"sections_instructor": "wolfman, steven",
+			"minPass": 67
+		},
+		{
+			"sections_title": "intr alg dsgn&an",
+			"sections_instructor": "",
+			"minPass": 52
+		},
+		{
+			"sections_title": "intr alg dsgn&an",
+			"sections_instructor": "evans, william",
+			"minPass": 89
+		},
+		{
+			"sections_title": "intr alg dsgn&an",
+			"sections_instructor": "meyer, irmtraud margret",
+			"minPass": 82
+		},
+		{
+			"sections_title": "intr alg dsgn&an",
+			"sections_instructor": "manuch, jan",
+			"minPass": 85
+		},
+		{
+			"sections_title": "intr alg dsgn&an",
+			"sections_instructor": "schroeder, jonatan",
+			"minPass": 78
+		},
+		{
+			"sections_title": "intr alg dsgn&an",
+			"sections_instructor": "malka, lior",
+			"minPass": 52
+		},
+		{
+			"sections_title": "artificial intel",
+			"sections_instructor": "little, james joseph",
+			"minPass": 95
+		},
+		{
+			"sections_title": "artificial intel",
+			"sections_instructor": "conati, cristina",
+			"minPass": 60
+		},
+		{
+			"sections_title": "artificial intel",
+			"sections_instructor": "",
+			"minPass": 47
+		},
+		{
+			"sections_title": "artificial intel",
+			"sections_instructor": "carenini, giuseppe",
+			"minPass": 40
+		},
+		{
+			"sections_title": "artificial intel",
+			"sections_instructor": "leyton-brown, kevin",
+			"minPass": 44
+		},
+		{
+			"sections_title": "artificial intel",
+			"sections_instructor": "mackworth, alan",
+			"minPass": 76
+		},
+		{
+			"sections_title": "artificial intel",
+			"sections_instructor": "poole, david",
+			"minPass": 139
+		},
+		{
+			"sections_title": "artificial intel",
+			"sections_instructor": "hutter, frank",
+			"minPass": 74
+		},
+		{
+			"sections_title": "machine lrn mine",
+			"sections_instructor": "ng, raymond tak-yan",
+			"minPass": 86
+		},
+		{
+			"sections_title": "machine lrn mine",
+			"sections_instructor": "",
+			"minPass": 36
+		},
+		{
+			"sections_title": "machine lrn mine",
+			"sections_instructor": "schmidt, mark",
+			"minPass": 146
+		},
+		{
+			"sections_title": "machine lrn mine",
+			"sections_instructor": "de freitas, joao",
+			"minPass": 56
+		},
+		{
+			"sections_title": "machine lrn mine",
+			"sections_instructor": "doucet, arnaud",
+			"minPass": 44
+		},
+		{
+			"sections_title": "machine lrn mine",
+			"sections_instructor": "murphy, kevin",
+			"minPass": 36
+		},
+		{
+			"sections_title": "hum-com interact",
+			"sections_instructor": "dawson, jessica",
+			"minPass": 74
+		},
+		{
+			"sections_title": "hum-com interact",
+			"sections_instructor": "",
+			"minPass": 43
+		},
+		{
+			"sections_title": "hum-com interact",
+			"sections_instructor": "maclean, karon",
+			"minPass": 43
+		},
+		{
+			"sections_title": "hum-com interact",
+			"sections_instructor": "dawson, jessica;maclean, karon",
+			"minPass": 24
+		},
+		{
+			"sections_title": "hum-com interact",
+			"sections_instructor": "wolfman, steven",
+			"minPass": 45
+		},
+		{
+			"sections_title": "adv rel databse",
+			"sections_instructor": "knorr, edwin max",
+			"minPass": 42
+		},
+		{
+			"sections_title": "adv rel databse",
+			"sections_instructor": "",
+			"minPass": 35
+		},
+		{
+			"sections_title": "adv rel databse",
+			"sections_instructor": "tsiknis, georgios",
+			"minPass": 68
+		},
+		{
+			"sections_title": "adv rel databse",
+			"sections_instructor": "lakshmanan, laks",
+			"minPass": 30
+		},
+		{
+			"sections_title": "adv software eng",
+			"sections_instructor": "baniassad, elisa",
+			"minPass": 119
+		},
+		{
+			"sections_title": "adv software eng",
+			"sections_instructor": "",
+			"minPass": 74
+		},
+		{
+			"sections_title": "adv software eng",
+			"sections_instructor": "murphy-hill, emerson",
+			"minPass": 74
+		},
+		{
+			"sections_title": "adv software eng",
+			"sections_instructor": "wohlstadter, eric",
+			"minPass": 76
+		},
+		{
+			"sections_title": "adv software eng",
+			"sections_instructor": "holmes, reid",
+			"minPass": 118
+		},
+		{
+			"sections_title": "adv software eng",
+			"sections_instructor": "ernst, neil",
+			"minPass": 96
+		},
+		{
+			"sections_title": "compiler constrc",
+			"sections_instructor": "hutchinson, norman",
+			"minPass": 16
+		},
+		{
+			"sections_title": "compiler constrc",
+			"sections_instructor": "",
+			"minPass": 11
+		},
+		{
+			"sections_title": "compiler constrc",
+			"sections_instructor": "de volder, kris",
+			"minPass": 11
+		},
+		{
+			"sections_title": "compiler constrc",
+			"sections_instructor": "garcia, ronald",
+			"minPass": 44
+		},
+		{
+			"sections_title": "adv opertng sysm",
+			"sections_instructor": "acton, donald",
+			"minPass": 24
+		},
+		{
+			"sections_title": "adv opertng sysm",
+			"sections_instructor": "",
+			"minPass": 24
+		},
+		{
+			"sections_title": "distrbt'd systms",
+			"sections_instructor": "acton, donald",
+			"minPass": 23
+		},
+		{
+			"sections_title": "distrbt'd systms",
+			"sections_instructor": "",
+			"minPass": 11
+		},
+		{
+			"sections_title": "distrbt'd systms",
+			"sections_instructor": "wagner, alan",
+			"minPass": 13
+		},
+		{
+			"sections_title": "distrbt'd systms",
+			"sections_instructor": "beschastnikh, ivan",
+			"minPass": 77
+		},
+		{
+			"sections_title": "parallel comput",
+			"sections_instructor": "greenstreet, mark",
+			"minPass": 37
+		},
+		{
+			"sections_title": "parallel comput",
+			"sections_instructor": "",
+			"minPass": 37
+		},
+		{
+			"sections_title": "adv alg dsgn&anl",
+			"sections_instructor": "kirkpatrick, david",
+			"minPass": 30
+		},
+		{
+			"sections_title": "adv alg dsgn&anl",
+			"sections_instructor": "",
+			"minPass": 30
+		},
+		{
+			"sections_title": "adv alg dsgn&anl",
+			"sections_instructor": "evans, william",
+			"minPass": 55
+		},
+		{
+			"sections_title": "adv alg dsgn&anl",
+			"sections_instructor": "belleville, patrice",
+			"minPass": 33
+		},
+		{
+			"sections_title": "theory comptg",
+			"sections_instructor": "friedman, joel",
+			"minPass": 17
+		},
+		{
+			"sections_title": "theory comptg",
+			"sections_instructor": "",
+			"minPass": 16
+		},
+		{
+			"sections_title": "theory comptg",
+			"sections_instructor": "harvey, nicholas",
+			"minPass": 33
+		},
+		{
+			"sections_title": "intel systems",
+			"sections_instructor": "carenini, giuseppe",
+			"minPass": 33
+		},
+		{
+			"sections_title": "intel systems",
+			"sections_instructor": "",
+			"minPass": 22
+		},
+		{
+			"sections_title": "intel systems",
+			"sections_instructor": "conati, cristina",
+			"minPass": 22
+		},
+		{
+			"sections_title": "intel systems",
+			"sections_instructor": "poole, david",
+			"minPass": 23
+		},
+		{
+			"sections_title": "computer vision",
+			"sections_instructor": "woodham, robert",
+			"minPass": 48
+		},
+		{
+			"sections_title": "computer vision",
+			"sections_instructor": "",
+			"minPass": 44
+		},
+		{
+			"sections_title": "computer vision",
+			"sections_instructor": "little, james joseph",
+			"minPass": 44
+		},
+		{
+			"sections_title": "computer vision",
+			"sections_instructor": "tung, frederick",
+			"minPass": 112
+		},
+		{
+			"sections_title": "comptr & society",
+			"sections_instructor": "leyton-brown, kevin",
+			"minPass": 53
+		},
+		{
+			"sections_title": "comptr & society",
+			"sections_instructor": "",
+			"minPass": 42
+		},
+		{
+			"sections_title": "comptr & society",
+			"sections_instructor": "luk, joseph",
+			"minPass": 42
+		},
+		{
+			"sections_title": "comptr & society",
+			"sections_instructor": "voll, kimberly",
+			"minPass": 77
+		},
+		{
+			"sections_title": "comptr & society",
+			"sections_instructor": "dawson, jessica",
+			"minPass": 104
+		},
+		{
+			"sections_title": "comptr & society",
+			"sections_instructor": "eiselt, kurt",
+			"minPass": 76
+		},
+		{
+			"sections_title": "hmn-cp interactn",
+			"sections_instructor": "mcgrenere, joanna",
+			"minPass": 13
+		},
+		{
+			"sections_title": "hmn-cp interactn",
+			"sections_instructor": "",
+			"minPass": 13
+		},
+		{
+			"sections_title": "hmn-cp interactn",
+			"sections_instructor": "dawson, jessica",
+			"minPass": 51
+		},
+		{
+			"sections_title": "alg in bioin",
+			"sections_instructor": "manuch, jan",
+			"minPass": 19
+		},
+		{
+			"sections_title": "alg in bioin",
+			"sections_instructor": "",
+			"minPass": 16
+		},
+		{
+			"sections_title": "alg in bioin",
+			"sections_instructor": "meyer, irmtraud margret",
+			"minPass": 21
+		},
+		{
+			"sections_title": "alg in bioin",
+			"sections_instructor": "hoos, holger",
+			"minPass": 16
+		},
+		{
+			"sections_title": "alg in bioin",
+			"sections_instructor": "kirkpatrick, bonnie;manuch, jan",
+			"minPass": 16
+		},
+		{
+			"sections_title": "honours thesis",
+			"sections_instructor": "knorr, edwin max",
+			"minPass": 4
+		},
+		{
+			"sections_title": "honours thesis",
+			"sections_instructor": "",
+			"minPass": 4
+		},
+		{
+			"sections_title": "honours thesis",
+			"sections_instructor": "tsiknis, georgios",
+			"minPass": 4
+		},
+		{
+			"sections_title": "student seminar",
+			"sections_instructor": "",
+			"minPass": 6
+		},
+		{
+			"sections_title": "student seminar",
+			"sections_instructor": "allen, meghan",
+			"minPass": 15
+		},
+		{
+			"sections_title": "student seminar",
+			"sections_instructor": "wolfman, steven",
+			"minPass": 6
+		},
+		{
+			"sections_title": "fund alg dsgn&an",
+			"sections_instructor": "kirkpatrick, david",
+			"minPass": 14
+		},
+		{
+			"sections_title": "fund alg dsgn&an",
+			"sections_instructor": "",
+			"minPass": 13
+		},
+		{
+			"sections_title": "fund alg dsgn&an",
+			"sections_instructor": "evans, william",
+			"minPass": 13
+		},
+		{
+			"sections_title": "fund alg dsgn&an",
+			"sections_instructor": "friedman, joel",
+			"minPass": 18
+		},
+		{
+			"sections_title": "thry of automata",
+			"sections_instructor": "friedman, joel",
+			"minPass": 4
+		},
+		{
+			"sections_title": "thry of automata",
+			"sections_instructor": "",
+			"minPass": 4
+		},
+		{
+			"sections_title": "thry of automata",
+			"sections_instructor": "harvey, nicholas",
+			"minPass": 8
+		},
+		{
+			"sections_title": "artif intell 1",
+			"sections_instructor": "mackworth, alan",
+			"minPass": 14
+		},
+		{
+			"sections_title": "artif intell 1",
+			"sections_instructor": "",
+			"minPass": 14
+		},
+		{
+			"sections_title": "artif intell 1",
+			"sections_instructor": "poole, david",
+			"minPass": 22
+		},
+		{
+			"sections_title": "artif intell 1",
+			"sections_instructor": "carenini, giuseppe",
+			"minPass": 15
+		},
+		{
+			"sections_title": "artif intell 1",
+			"sections_instructor": "conati, cristina",
+			"minPass": 14
+		},
+		{
+			"sections_title": "computl ling 1",
+			"sections_instructor": "carenini, giuseppe",
+			"minPass": 6
+		},
+		{
+			"sections_title": "computl ling 1",
+			"sections_instructor": "",
+			"minPass": 6
+		},
+		{
+			"sections_title": "software eng",
+			"sections_instructor": "wohlstadter, eric",
+			"minPass": 12
+		},
+		{
+			"sections_title": "software eng",
+			"sections_instructor": "",
+			"minPass": 6
+		},
+		{
+			"sections_title": "software eng",
+			"sections_instructor": "holmes, reid",
+			"minPass": 7
+		},
+		{
+			"sections_title": "prog lang princ",
+			"sections_instructor": "garcia, ronald",
+			"minPass": 5
+		},
+		{
+			"sections_title": "prog lang princ",
+			"sections_instructor": "",
+			"minPass": 5
+		},
+		{
+			"sections_title": "intgrt sys desgn",
+			"sections_instructor": "hu, alan",
+			"minPass": 5
+		},
+		{
+			"sections_title": "intgrt sys desgn",
+			"sections_instructor": "",
+			"minPass": 3
+		},
+		{
+			"sections_title": "intgrt sys desgn",
+			"sections_instructor": "mitchell, ian",
+			"minPass": 3
+		},
+		{
+			"sections_title": "intgrt sys desgn",
+			"sections_instructor": "greenstreet, mark",
+			"minPass": 12
+		},
+		{
+			"sections_title": "comput robotics",
+			"sections_instructor": "mitchell, ian",
+			"minPass": 8
+		},
+		{
+			"sections_title": "comput robotics",
+			"sections_instructor": "",
+			"minPass": 8
+		},
+		{
+			"sections_title": "para algs & arch",
+			"sections_instructor": "wagner, alan",
+			"minPass": 7
+		},
+		{
+			"sections_title": "para algs & arch",
+			"sections_instructor": "",
+			"minPass": 7
+		},
+		{
+			"sections_title": "para algs & arch",
+			"sections_instructor": "greenstreet, mark",
+			"minPass": 15
+		},
+		{
+			"sections_title": "artif intell 2",
+			"sections_instructor": "poole, david",
+			"minPass": 7
+		},
+		{
+			"sections_title": "artif intell 2",
+			"sections_instructor": "",
+			"minPass": 7
+		},
+		{
+			"sections_title": "comp comm protcl",
+			"sections_instructor": "vuong, son",
+			"minPass": 23
+		},
+		{
+			"sections_title": "comp comm protcl",
+			"sections_instructor": "",
+			"minPass": 9
+		},
+		{
+			"sections_title": "comp comm protcl",
+			"sections_instructor": "beschastnikh, ivan",
+			"minPass": 9
+		},
+		{
+			"sections_title": "comp comm protcl",
+			"sections_instructor": "krasic, charles",
+			"minPass": 9
+		},
+		{
+			"sections_title": "machine learn i",
+			"sections_instructor": "schmidt, mark",
+			"minPass": 54
+		},
+		{
+			"sections_title": "machine learn i",
+			"sections_instructor": "",
+			"minPass": 14
+		},
+		{
+			"sections_title": "machine learn i",
+			"sections_instructor": "murphy, kevin",
+			"minPass": 22
+		},
+		{
+			"sections_title": "machine learn i",
+			"sections_instructor": "de freitas, joao",
+			"minPass": 31
+		},
+		{
+			"sections_title": "machine learn i",
+			"sections_instructor": "doucet, arnaud",
+			"minPass": 14
+		},
+		{
+			"sections_title": "phy user intfc",
+			"sections_instructor": "maclean, karon",
+			"minPass": 4
+		},
+		{
+			"sections_title": "phy user intfc",
+			"sections_instructor": "",
+			"minPass": 4
+		},
+		{
+			"sections_title": "hmn-cmpt intract",
+			"sections_instructor": "dawson, jessica",
+			"minPass": 11
+		},
+		{
+			"sections_title": "hmn-cmpt intract",
+			"sections_instructor": "",
+			"minPass": 6
+		},
+		{
+			"sections_title": "hmn-cmpt intract",
+			"sections_instructor": "mcgrenere, joanna",
+			"minPass": 17
+		},
+		{
+			"sections_title": "hmn-cmpt intract",
+			"sections_instructor": "maclean, karon",
+			"minPass": 14
+		},
+		{
+			"sections_title": "hmn-cmpt intract",
+			"sections_instructor": "booth, kellogg",
+			"minPass": 15
+		},
+		{
+			"sections_title": "info visualizatn",
+			"sections_instructor": "munzner, tamara",
+			"minPass": 17
+		},
+		{
+			"sections_title": "info visualizatn",
+			"sections_instructor": "",
+			"minPass": 17
+		},
+		{
+			"sections_title": "m.sc major essay",
+			"sections_instructor": "",
+			"minPass": 1
+		}
+	]
+}

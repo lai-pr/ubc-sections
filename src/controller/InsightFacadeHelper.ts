@@ -1,4 +1,5 @@
 import {
+	ApplyToken,
 	Filter,
 	InsightDatasetKind,
 	InsightError,
@@ -300,18 +301,59 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		if (q?.OPTIONS === undefined) {
 			throw new InsightError("query missing options");
 		}
-		const options = 2;
-		if (Object.keys(q).length !== options) {
-			throw new InsightError("incorrect options in query");
-		}
+		// const options = 2;
+		// if (Object.keys(q).length !== options) {
+		// 	throw new InsightError("incorrect options in query");
+		// }
 		this.validateOptions(q.OPTIONS);
 		let result: InsightResult[] = [];
-		for (const column of q.OPTIONS.COLUMNS) {
-			if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
-				throw new InsightError("column contains invalid key");
-			}
-		}
+		// for (const column of q.OPTIONS.COLUMNS) {
+		// 	if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
+		// 		throw new InsightError("column contains invalid key");
+		// 	}
+		// }
 		const validFilter = Object.keys(q.WHERE).length === 0 ? this.queryDataset : this.validateFilter(q.WHERE);
+        if (q.TRANSFORMATIONS !== undefined) {
+			const GROUP = q.TRANSFORMATIONS.GROUP;
+			const APPLY = q.TRANSFORMATIONS.APPLY
+			const dataset = validFilter
+			const valid_fields = GROUP.map(group_individual => group_individual.split("_")[1]);
+			var HashMap: Map<string, number>;
+			var parsed_json_array: InsightResult[] = []
+
+			for (const apply of APPLY) {
+				const apply_key = Object.keys(apply)[0];
+                const apply_rule = apply[apply_key];
+                const apply_token = Object.keys(apply_rule)[0];
+                const apply_name = apply_rule[apply_token as ApplyToken];
+
+				HashMap = this.transformMin(dataset, valid_fields, apply_name)
+
+
+				for (let [key, value] of HashMap.entries()) {
+					const result: string[] = key.split("|");
+					var parsed_entry: InsightResult = {}
+					for (let [index, inner_value] of result.entries()) {
+						parsed_entry[GROUP[index]] = inner_value
+					}
+					parsed_entry[apply_key] = value
+					parsed_json_array.push(parsed_entry)
+				}
+			}
+			result = parsed_json_array
+			const tooLarge = 5000;
+			if (result.length >= tooLarge) {
+				throw new ResultTooLargeError("result is too large");
+			}
+			if (q.OPTIONS?.ORDER !== undefined) {
+				if (typeof q.OPTIONS.ORDER === "string") {
+					result = this.orderResultString(result, q.OPTIONS.ORDER);
+				} else {
+					result = this.orderResult(result, q.OPTIONS.ORDER);
+				}
+			}
+			return result;
+        }
 		for (const section of validFilter) {
 			const queriedResult: Record<string, string | number> = {};
 			for (const column of q.OPTIONS.COLUMNS) {

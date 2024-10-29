@@ -1,0 +1,58 @@
+{
+	"title": "Rooms query",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"OR": [
+						{
+							"IS": {
+								"rooms_shortname": "HEBB"
+							}
+						},
+						{
+							"IS": {
+								"rooms_shortname": "HENN"
+							}
+						}
+					]
+				},
+				{
+					"GT": {
+						"rooms_seats": 100
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"rooms_name",
+				"rooms_seats",
+				"rooms_type"
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"rooms_name": "HEBB_100",
+			"rooms_seats": 375,
+			"rooms_type": "Tiered Large Group"
+		},
+		{
+			"rooms_name": "HENN_200",
+			"rooms_seats": 257,
+			"rooms_type": "Tiered Large Group"
+		},
+		{
+			"rooms_name": "HENN_201",
+			"rooms_seats": 155,
+			"rooms_type": "Tiered Large Group"
+		},
+		{
+			"rooms_name": "HENN_202",
+			"rooms_seats": 150,
+			"rooms_type": "Tiered Large Group"
+		}
+	]
+}

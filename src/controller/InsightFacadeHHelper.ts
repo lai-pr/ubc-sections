@@ -1,4 +1,4 @@
-import {InsightError, InsightResult, Order, Section} from "./IInsightFacade";
+import {InsightError, InsightResult, Order, Section, SectionKey} from "./IInsightFacade";
 import fs from "fs-extra";
 import {ChildNode} from "parse5/dist/tree-adapters/default";
 import {JSZipObject} from "jszip";
@@ -324,5 +324,25 @@ export default class InsightFacadeHHelper {
 			i = 0;
 			return sortResults(a, b, order.keys[i]);
 		})
+	}
+
+	public transformMin(dataset: Section[] | Set<Section>, valid_fields: string[], apply_name: string): Map<string, number> {
+		var HashMap = new Map<string, number>();
+		for (const entry of dataset) {
+			const filtered_entry = valid_fields.map(key  => entry[key as SectionKey])
+			const keys_concat_string = filtered_entry.join("|");
+			const field = apply_name.split("_")[1] as SectionKey;
+			const entry_value = entry[field] as number;
+			const hashmap_value = HashMap.get(keys_concat_string) as number
+
+			if (HashMap.has(keys_concat_string)) {
+				if (hashmap_value > entry_value) {
+					HashMap.set(keys_concat_string, entry_value);
+				}
+			} else {
+				HashMap.set(keys_concat_string, entry_value);
+			}
+		}
+		return HashMap
 	}
 }
