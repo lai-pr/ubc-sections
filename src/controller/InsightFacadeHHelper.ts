@@ -324,7 +324,7 @@ export default class InsightFacadeHHelper {
 			return sortResults(a, b, order.keys[i]);
 		});
 	}
-	
+
 	public transformGroup(
 		dataset: Section[] | Set<Section>,
 		valid_fields: string[],
@@ -343,7 +343,7 @@ export default class InsightFacadeHHelper {
 		}
 		return HashMap;
 	}
-	
+
 	public transformMin(
 		dataset: Section[] | Set<Section>,
 		valid_fields: string[],
@@ -508,7 +508,7 @@ export default class InsightFacadeHHelper {
 			}
 
 			if (SumHashMap.has(keys_concat_string)) {
-				const new_sum = sumhashmap_value + entry_value
+				const new_sum = sumhashmap_value + entry_value;
 				const new_sum_round = Number(new_sum.toFixed(2));
 				SumHashMap.set(keys_concat_string, new_sum_round);
 			} else {

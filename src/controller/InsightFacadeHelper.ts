@@ -332,18 +332,18 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 			const APPLY = q.TRANSFORMATIONS.APPLY;
 			const dataset = validFilter;
 			const valid_fields = GROUP.map((group_individual) => group_individual.split("_")[1]);
-			const dataset_name = GROUP[0].split("_")[0]
+			const dataset_name = GROUP[0].split("_")[0];
 			interface hashmap_object {
-				apply_key: string
-				hashmap: Map<string, number> 
+				apply_key: string;
+				hashmap: Map<string, number>;
 			}
-			const hashmap_object_array: hashmap_object[] = []
+			const hashmap_object_array: hashmap_object[] = [];
 			var parsed_json_array: InsightResult[] = [];
 			if (APPLY.length === 0) {
 				const valid_groupings = this.transformGroup(dataset, valid_fields, dataset_name);
-				return Array.from(valid_groupings.values())
+				return Array.from(valid_groupings.values());
 			}
-			const visited_apply_keys: string[] = []
+			const visited_apply_keys: string[] = [];
 			for (const apply of APPLY) {
 				const apply_key = Object.keys(apply)[0];
 				const apply_rule = apply[apply_key];
@@ -353,21 +353,21 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 				if (visited_apply_keys.includes(apply_key)) {
 					throw new InsightError("Error: Apply key already exists");
 				}
-				const total_keys: string[] = []
+				const total_keys: string[] = [];
 				for (let obj of APPLY) {
-					var key = Object.keys(obj)[0]
-					total_keys.push(key)
+					var key = Object.keys(obj)[0];
+					total_keys.push(key);
 				}
 				for (let obj of q.OPTIONS.COLUMNS) {
 					if (total_keys.includes(obj)) {
 						continue;
 					} else if (!GROUP.includes(obj)) {
 						throw new InsightError("Error: Transformation columns not in group");
-					} 
+					}
 				}
-				if (apply_key.includes('_')) {
+				if (apply_key.includes("_")) {
 					throw new InsightError("Error: Apply key has a underscore");
-				} 
+				}
 				if (apply_token == "MIN") {
 					HashMap = this.transformMin(dataset, valid_fields, apply_field);
 				} else if (apply_token == "MAX") {
@@ -383,10 +383,10 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 				}
 				const myHashmapObject: hashmap_object = {
 					apply_key: apply_key,
-					hashmap: HashMap 
+					hashmap: HashMap,
 				};
-				hashmap_object_array.push(myHashmapObject)
-				visited_apply_keys.push(apply_key)
+				hashmap_object_array.push(myHashmapObject);
+				visited_apply_keys.push(apply_key);
 			}
 			if (APPLY !== undefined) {
 				for (let object of hashmap_object_array) {
@@ -418,7 +418,7 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 					}
 				}
 			}
-			result = parsed_json_array
+			result = parsed_json_array;
 			const tooLarge = 5000;
 			if (result.length >= tooLarge) {
 				throw new ResultTooLargeError("result is too large");
