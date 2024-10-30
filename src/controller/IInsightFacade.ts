@@ -89,14 +89,12 @@ export interface Query {
 	TRANSFORMATIONS: Transformations;
 }
 
-export type Transformations = {
+export interface Transformations {
 	GROUP: string[];
 	APPLY: Apply[];
-};
+}
 
-export type Apply = {
-	[key: string]: ApplyRule;
-};
+export type Apply = Record<string, ApplyRule>;
 
 export type ApplyRule = {
 	[key in ApplyToken]: string;
