@@ -326,11 +326,13 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		const validFilter = Object.keys(q.WHERE).length === 0 ? this.queryDataset : this.validateFilter(q.WHERE);
 		if (q.TRANSFORMATIONS !== undefined) {
 			const GROUP = q.TRANSFORMATIONS.GROUP;
+			if (GROUP.length === 0) {
+				throw new InsightError("Error: Empty Group");
+			}
 			const APPLY = q.TRANSFORMATIONS.APPLY;
 			const dataset = validFilter;
 			const valid_fields = GROUP.map((group_individual) => group_individual.split("_")[1]);
 			const dataset_name = GROUP[0].split("_")[0]
-			console.log(dataset_name)
 			interface hashmap_object {
 				apply_key: string
 				hashmap: Map<string, number> 
@@ -339,36 +341,52 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 			var parsed_json_array: InsightResult[] = [];
 			if (APPLY.length === 0) {
 				const valid_groupings = this.transformGroup(dataset, valid_fields, dataset_name);
-				console.log(Array.from(valid_groupings.values()))
 				return Array.from(valid_groupings.values())
 			}
+			const visited_apply_keys: string[] = []
 			for (const apply of APPLY) {
 				const apply_key = Object.keys(apply)[0];
 				const apply_rule = apply[apply_key];
 				const apply_token = Object.keys(apply_rule)[0];
 				const apply_field = apply_rule[apply_token as ApplyToken];
 				var HashMap: Map<string, number> = new Map();
-
+				if (visited_apply_keys.includes(apply_key)) {
+					throw new InsightError("Error: Apply key already exists");
+				}
+				const total_keys: string[] = []
+				for (let obj of APPLY) {
+					var key = Object.keys(obj)[0]
+					total_keys.push(key)
+				}
+				for (let obj of q.OPTIONS.COLUMNS) {
+					if (total_keys.includes(obj)) {
+						continue;
+					} else if (!GROUP.includes(obj)) {
+						throw new InsightError("Error: Transformation columns not in group");
+					} 
+				}
+				if (apply_key.includes('_')) {
+					throw new InsightError("Error: Apply key has a underscore");
+				} 
 				if (apply_token == "MIN") {
 					HashMap = this.transformMin(dataset, valid_fields, apply_field);
-				}
-				if (apply_token == "MAX") {
+				} else if (apply_token == "MAX") {
 					HashMap = this.transformMax(dataset, valid_fields, apply_field);
-				}
-				if (apply_token == "AVG") {
+				} else if (apply_token == "AVG") {
 					HashMap = this.transformAverage(dataset, valid_fields, apply_field);
-				}
-				if (apply_token == "COUNT") {
+				} else if (apply_token == "COUNT") {
 					HashMap = this.transformCount(dataset, valid_fields, apply_field);
-				}
-				if (apply_token == "SUM") {
+				} else if (apply_token == "SUM") {
 					HashMap = this.transformSum(dataset, valid_fields, apply_field);
+				} else {
+					throw new InsightError("Error: Invalid apply token");
 				}
 				const myHashmapObject: hashmap_object = {
 					apply_key: apply_key,
 					hashmap: HashMap 
 				};
 				hashmap_object_array.push(myHashmapObject)
+				visited_apply_keys.push(apply_key)
 			}
 			if (APPLY !== undefined) {
 				for (let object of hashmap_object_array) {

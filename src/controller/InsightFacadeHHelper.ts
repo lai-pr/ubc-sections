@@ -357,6 +357,10 @@ export default class InsightFacadeHHelper {
 			const entry_value = entry[field] as number;
 			const hashmap_value = HashMap.get(keys_concat_string) as number;
 
+			if (typeof entry_value !== "number") {
+				throw new InsightError("invalid input, is not numeric");
+			}
+
 			if (HashMap.has(keys_concat_string)) {
 				if (hashmap_value > entry_value) {
 					HashMap.set(keys_concat_string, entry_value);
@@ -380,6 +384,10 @@ export default class InsightFacadeHHelper {
 			const field = apply_name.split("_")[1] as SectionKey;
 			const entry_value = entry[field] as number;
 			const hashmap_value = HashMap.get(keys_concat_string) as number;
+
+			if (typeof entry_value !== "number") {
+				throw new InsightError("invalid input, is not numeric");
+			}
 
 			if (HashMap.has(keys_concat_string)) {
 				if (hashmap_value < entry_value) {
@@ -405,6 +413,10 @@ export default class InsightFacadeHHelper {
 			const field = apply_name.split("_")[1] as SectionKey;
 			const entry_value = entry[field] as number;
 			const arrayhashmap_value = ArrayHashMap.get(keys_concat_string) as number[];
+
+			if (typeof entry_value !== "number") {
+				throw new InsightError("invalid input, is not numeric");
+			}
 
 			if (AverageHashMap.has(keys_concat_string)) {
 				arrayhashmap_value.push(entry_value);
@@ -490,6 +502,10 @@ export default class InsightFacadeHHelper {
 			const field = apply_name.split("_")[1] as SectionKey;
 			const entry_value = entry[field] as number;
 			const sumhashmap_value = SumHashMap.get(keys_concat_string) as number;
+
+			if (typeof entry_value !== "number") {
+				throw new InsightError("Error: Input is not numeric");
+			}
 
 			if (SumHashMap.has(keys_concat_string)) {
 				const new_sum = sumhashmap_value + entry_value

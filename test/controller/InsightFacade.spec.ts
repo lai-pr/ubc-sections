@@ -442,6 +442,16 @@ describe("InsightFacade", function () {
 		// it("[invalid/invalid_lt_multiple_args.json] Query LT using multiple args", checkQuery);
 		// it("[invalid/invalid_or_no_list.json] Query OR not using list", checkQuery);
 		// it("[invalid/invalid_empty_input.json] Query with empty input", checkQuery);
+		it("[invalid/invalid_rooms_key_for_section.json] Query uses rooms key for section", checkQuery);
+		it("[invalid/invalid_sections_key_for_room.json] Query uses sections key for room", checkQuery);
+		it("[invalid/invalid_trans_applytoken_nonnumeric.json] Transformation applytoken on non-numeric key", checkQuery);
+		it("[invalid/invalid_trans_applytoken.json] Transformation using invalid apply token", checkQuery);
+		it("[invalid/invalid_trans_column_not_in_group.json] Transformation columns not in group", checkQuery);
+		it("[invalid/invalid_trans_dir.json] Transformation with invalid dir ORDER", checkQuery);
+		it("[invalid/invalid_trans_duplicate_applykey.json] Transformation with duplicated apply keys", checkQuery);
+		it("[invalid/invalid_trans_empty_group.json] Transformation with empty GROUP", checkQuery);
+		it("[invalid/invalid_trans_too_large.json] Query transformation return large result", checkQuery);
+		it("[invalid/invalid_trans_underscore_applykey.json] Transformation using underscore in applykey", checkQuery);
 		// // valid
 		// it("[valid/valid_two_asterisks_only.json] Query with scomparison taking ** as input", checkQuery);
 		// it("[valid/valid_where_no_filter.json] Query where without filter", checkQuery);
@@ -487,7 +497,6 @@ describe("InsightFacade", function () {
 		// );
 		// it("[valid/valid_query_11.json] Query with not inside not", checkQuery);
 		// it("[valid/valid_order_obj.json] Query with ORDER using object instead of string", checkQuery);
-
 		it("[valid/valid_rooms_query.json] Rooms query", checkQuery);
 		it("[valid/valid_trans_min.json] Transformation query with MIN apply", checkQuery);
 		it("[valid/valid_trans_max.json] Transformation query with MAX apply", checkQuery);
