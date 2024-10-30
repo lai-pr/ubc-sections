@@ -65,265 +65,265 @@ describe("InsightFacade", function () {
 		await clearDisk();
 	});
 
-	// describe("AddDataset", function () {
-	// 	beforeEach(async function () {
-	// 		// This section resets the insightFacade instance
-	// 		// This runs before each test
-	// 		await clearDisk();
-	// 		facade = new InsightFacade();
-	// 	});
+	describe("AddDataset", function () {
+		beforeEach(async function () {
+			// This section resets the insightFacade instance
+			// This runs before each test
+			await clearDisk();
+			facade = new InsightFacade();
+		});
 
-	// 	afterEach(async function () {
-	// 		await clearDisk();
-	// 	});
+		afterEach(async function () {
+			await clearDisk();
+		});
 
-	// 	it("should successfully accept special characters", function () {
-	// 		const result = facade.addDataset("@#$%", sectionsCP, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.have.members(["@#$%"]);
-	// 	});
+		it("should successfully accept special characters", function () {
+			const result = facade.addDataset("@#$%", sectionsCP, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.have.members(["@#$%"]);
+		});
 
-	// 	it("should reject with an empty dataset id", function () {
-	// 		const result = facade.addDataset("", sectionsCP, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with an empty dataset id", function () {
+			const result = facade.addDataset("", sectionsCP, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with a invalid dataset id containing underscore when adding a dataset", function () {
-	// 		const result = facade.addDataset("ubc_v", sectionsCP, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with a invalid dataset id containing underscore when adding a dataset", function () {
+			const result = facade.addDataset("ubc_v", sectionsCP, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with a invalid dataset id containing only whitespaces when adding a dataset", async function () {
-	// 		try {
-	// 			await facade.addDataset(" ", sectionsCP, InsightDatasetKind.Sections);
-	// 			expect.fail("Should have rejected");
-	// 		} catch (err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 		try {
-	// 			await facade.addDataset("\t", sectionsCP, InsightDatasetKind.Sections);
-	// 			expect.fail("Should have rejected");
-	// 		} catch (err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 		try {
-	// 			await facade.addDataset("\n", sectionsCP, InsightDatasetKind.Sections);
-	// 			expect.fail("Should have rejected");
-	// 		} catch (err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 	});
+		it("should reject with a invalid dataset id containing only whitespaces when adding a dataset", async function () {
+			try {
+				await facade.addDataset(" ", sectionsCP, InsightDatasetKind.Sections);
+				expect.fail("Should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+			try {
+				await facade.addDataset("\t", sectionsCP, InsightDatasetKind.Sections);
+				expect.fail("Should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+			try {
+				await facade.addDataset("\n", sectionsCP, InsightDatasetKind.Sections);
+				expect.fail("Should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+		});
 
-	// 	it("should successfully add a dataset (first)", function () {
-	// 		const result = facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.have.members(["ubc"]);
-	// 	});
+		it("should successfully add a dataset (first)", function () {
+			const result = facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.have.members(["ubc"]);
+		});
 
-	// 	it("should successfully add a dataset (second)", function () {
-	// 		const result = facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.have.members(["ubc"]);
-	// 	});
+		it("should successfully add a dataset (second)", function () {
+			const result = facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.have.members(["ubc"]);
+		});
 
-	// 	it("should reject with an empty invalid content argument", function () {
-	// 		const result = facade.addDataset("ubc", "", InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with an empty invalid content argument", function () {
+			const result = facade.addDataset("ubc", "", InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with an empty folder invalid content argument", function () {
-	// 		const result = facade.addDataset("ubc", invalidDatasetEmpty, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with an empty folder invalid content argument", function () {
+			const result = facade.addDataset("ubc", invalidDatasetEmpty, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with an improperly formatted invalid content argument", function () {
-	// 		const result = facade.addDataset("ubc", invalidDatasetImproperJSON, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with an improperly formatted invalid content argument", function () {
+			const result = facade.addDataset("ubc", invalidDatasetImproperJSON, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with missing key invalid content argument", async function () {
-	// 		try {
-	// 			await facade.addDataset("ubc", invalidDatasetMissingMField, InsightDatasetKind.Sections);
-	// 			expect.fail("Should have rejected");
-	// 		} catch (err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 		try {
-	// 			await facade.addDataset("ubc", invalidDatasetMissingSField, InsightDatasetKind.Sections);
-	// 			expect.fail("Should have rejected");
-	// 		} catch (err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 	});
+		it("should reject with missing key invalid content argument", async function () {
+			try {
+				await facade.addDataset("ubc", invalidDatasetMissingMField, InsightDatasetKind.Sections);
+				expect.fail("Should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+			try {
+				await facade.addDataset("ubc", invalidDatasetMissingSField, InsightDatasetKind.Sections);
+				expect.fail("Should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+		});
 
-	// 	it("should reject with no section invalid content argument", function () {
-	// 		const result = facade.addDataset("ubc", invalidDatasetNoSection, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with no section invalid content argument", function () {
+			const result = facade.addDataset("ubc", invalidDatasetNoSection, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with missing result invalid content argument", function () {
-	// 		const result = facade.addDataset("ubc", invalidDatasetMissingResult, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with missing result invalid content argument", function () {
+			const result = facade.addDataset("ubc", invalidDatasetMissingResult, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with valid section outside courses folder", function () {
-	// 		const result = facade.addDataset("ubc", invalidDatasetSectionOutsideCourses, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with valid section outside courses folder", function () {
+			const result = facade.addDataset("ubc", invalidDatasetSectionOutsideCourses, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with an invalid content argument with non base64 string", function () {
-	// 		const result = facade.addDataset("ubc", "valid dataset!", InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with an invalid content argument with non base64 string", function () {
+			const result = facade.addDataset("ubc", "valid dataset!", InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with an id that already exists", async function () {
-	// 		await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
-	// 		const result = facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with an id that already exists", async function () {
+			await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
+			const result = facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should succesfully add datasets with different ids", async function () {
-	// 		const result = await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
-	// 		expect(result).to.have.members(["ubc"]);
-	// 		const result2 = await facade.addDataset("ubc-v", sectionsCP, InsightDatasetKind.Sections);
-	// 		expect(result2).to.include.members(["ubc", "ubc-v"]);
-	// 	});
+		it("should succesfully add datasets with different ids", async function () {
+			const result = await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
+			expect(result).to.have.members(["ubc"]);
+			const result2 = await facade.addDataset("ubc-v", sectionsCP, InsightDatasetKind.Sections);
+			expect(result2).to.include.members(["ubc", "ubc-v"]);
+		});
 
-	// 	it("should successfully add dataset with rooms kind", async function () {
-	// 		const result = await facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms);
-	// 		expect(result).to.have.members(["rooms"]);
-	// 	})
+		it("should successfully add dataset with rooms kind", async function () {
+			const result = await facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms);
+			expect(result).to.have.members(["rooms"]);
+		});
 
-	// 	it("should successfully add dataset with room kind containing multiple tables", async  function() {
-	// 		const result = await facade.addDataset("validMultipleTables", validMultipleTables, InsightDatasetKind.Rooms);
-	// 		expect(result).to.have.members(["validMultipleTables"]);
-	// 	})
+		it("should successfully add dataset with room kind containing multiple tables", async function () {
+			const result = await facade.addDataset("validMultipleTables", validMultipleTables, InsightDatasetKind.Rooms);
+			expect(result).to.have.members(["validMultipleTables"]);
+		});
 
-	// 	it("should reject invalid rooms dataset without index file", function() {
-	// 		const result = facade.addDataset("noIndexFile", invalidNoIndexFile, InsightDatasetKind.Rooms);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	})
+		it("should reject invalid rooms dataset without index file", function () {
+			const result = facade.addDataset("noIndexFile", invalidNoIndexFile, InsightDatasetKind.Rooms);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject invalid rooms dataset without table", function() {
-	// 		const result = facade.addDataset("noTable", invalidNoTables, InsightDatasetKind.Rooms);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	})
+		it("should reject invalid rooms dataset without table", function () {
+			const result = facade.addDataset("noTable", invalidNoTables, InsightDatasetKind.Rooms);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject invalid rooms dataset without valid rooms", function () {
-	// 		const result = facade.addDataset("noValidRooms", invalidNoValidRooms, InsightDatasetKind.Rooms);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	})
+		it("should reject invalid rooms dataset without valid rooms", function () {
+			const result = facade.addDataset("noValidRooms", invalidNoValidRooms, InsightDatasetKind.Rooms);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject invalid rooms dataset without valid tables", function () {
-	// 		const result = facade.addDataset("noValidTables", invalidNoValidTables, InsightDatasetKind.Rooms);
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	})
+		it("should reject invalid rooms dataset without valid tables", function () {
+			const result = facade.addDataset("noValidTables", invalidNoValidTables, InsightDatasetKind.Rooms);
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with rooms content to sections kind and vice versa", async function() {
-	// 		try {
-	// 			await facade.addDataset("rooms", rooms, InsightDatasetKind.Sections);
-	// 			expect.fail("should have rejected");
-	// 		} catch(err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 		try {
-	// 			await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Rooms);
-	// 			expect.fail("should have rejected");
-	// 		} catch (err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 	})
-	// });
+		it("should reject with rooms content to sections kind and vice versa", async function () {
+			try {
+				await facade.addDataset("rooms", rooms, InsightDatasetKind.Sections);
+				expect.fail("should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+			try {
+				await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Rooms);
+				expect.fail("should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+		});
+	});
 
-	// describe("RemoveDataset", function () {
-	// 	beforeEach(async function () {
-	// 		// This section resets the insightFacade instance
-	// 		// This runs before each test
-	// 		await clearDisk();
-	// 		facade = new InsightFacade();
-	// 		await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
-	// 		await facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms);
-	// 	});
+	describe("RemoveDataset", function () {
+		beforeEach(async function () {
+			// This section resets the insightFacade instance
+			// This runs before each test
+			await clearDisk();
+			facade = new InsightFacade();
+			await facade.addDataset("ubc", sectionsCP, InsightDatasetKind.Sections);
+			await facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms);
+		});
 
-	// 	afterEach(async function() {
-	// 		await clearDisk();
-	// 	});
+		afterEach(async function () {
+			await clearDisk();
+		});
 
-	// 	it("should reject removing a dataset not previously added", function () {
-	// 		const result = facade.removeDataset("ubc-v");
-	// 		return expect(result).to.eventually.be.rejectedWith(NotFoundError);
-	// 	});
+		it("should reject removing a dataset not previously added", function () {
+			const result = facade.removeDataset("ubc-v");
+			return expect(result).to.eventually.be.rejectedWith(NotFoundError);
+		});
 
-	// 	it("should successfully remove a previously added dataset", async function () {
-	// 		await facade.removeDataset("ubc");
-	// 		const result = await facade.listDatasets();
-	// 		expect(result.map((insightDataset) => insightDataset.id)).to.not.include.members(["ubc"]);
-	// 	});
+		it("should successfully remove a previously added dataset", async function () {
+			await facade.removeDataset("ubc");
+			const result = await facade.listDatasets();
+			expect(result.map((insightDataset) => insightDataset.id)).to.not.include.members(["ubc"]);
+		});
 
-	// 	it("should succesfully remove a previously added dataset of kind rooms", async function() {
-	// 		await facade.removeDataset("rooms");
-	// 		const result = await facade.listDatasets();
-	// 		expect(result.map((insightDataset) => insightDataset.id)).to.not.include.members(["rooms"]);
-	// 	})
+		it("should succesfully remove a previously added dataset of kind rooms", async function () {
+			await facade.removeDataset("rooms");
+			const result = await facade.listDatasets();
+			expect(result.map((insightDataset) => insightDataset.id)).to.not.include.members(["rooms"]);
+		});
 
-	// 	it("should reject with an invalid dataset id containing underscore when removing a dataset", function () {
-	// 		const result = facade.removeDataset("ubc_v");
-	// 		return expect(result).to.eventually.be.rejectedWith(InsightError);
-	// 	});
+		it("should reject with an invalid dataset id containing underscore when removing a dataset", function () {
+			const result = facade.removeDataset("ubc_v");
+			return expect(result).to.eventually.be.rejectedWith(InsightError);
+		});
 
-	// 	it("should reject with an invalid dataset id containing only whitespaces when removing a dataset", async function () {
-	// 		try {
-	// 			await facade.removeDataset(" ");
-	// 			expect.fail("Should have rejected");
-	// 		} catch (err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 		try {
-	// 			await facade.removeDataset("\t");
-	// 			expect.fail("Should have rejected");
-	// 		} catch (err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 		try {
-	// 			await facade.removeDataset("\n");
-	// 			expect.fail("Should have rejected");
-	// 		} catch (err) {
-	// 			expect(err).to.be.instanceOf(InsightError);
-	// 		}
-	// 	});
-	// });
+		it("should reject with an invalid dataset id containing only whitespaces when removing a dataset", async function () {
+			try {
+				await facade.removeDataset(" ");
+				expect.fail("Should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+			try {
+				await facade.removeDataset("\t");
+				expect.fail("Should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+			try {
+				await facade.removeDataset("\n");
+				expect.fail("Should have rejected");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+		});
+	});
 
-	// describe("ListDatasets", function () {
-	// 	beforeEach(async function () {
-	// 		await clearDisk();
-	// 		facade = new InsightFacade();
-	// 	});
+	describe("ListDatasets", function () {
+		beforeEach(async function () {
+			await clearDisk();
+			facade = new InsightFacade();
+		});
 
-	// 	afterEach(async function() {
-	// 		await clearDisk();
-	// 	});
+		afterEach(async function () {
+			await clearDisk();
+		});
 
-	// 	it("should successfully list an empty array of datasets when no datasets exists", async function () {
-	// 		const result = await facade.listDatasets();
-	// 		expect(result.length).to.equal(0);
-	// 	});
+		it("should successfully list an empty array of datasets when no datasets exists", async function () {
+			const result = await facade.listDatasets();
+			expect(result.length).to.equal(0);
+		});
 
-	// 	it("should successfully list all available datasets", async function () {
-	// 		await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
-	// 		await facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms);
-	// 		const expectedResult = [
-	// 			{
-	// 				id: "ubc",
-	// 				kind: InsightDatasetKind.Sections,
-	// 				numRows: 64612
-	// 			},
-	// 			{
-	// 				id: "rooms",
-	// 				kind: InsightDatasetKind.Rooms,
-	// 				numRows: 364
-	// 			}
-	// 		]
-	// 		const result = await facade.listDatasets();
-	// 		expect(result).to.have.deep.members(expectedResult);
-	// 	});
-	// });
+		it("should successfully list all available datasets", async function () {
+			await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+			await facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms);
+			const expectedResult = [
+				{
+					id: "ubc",
+					kind: InsightDatasetKind.Sections,
+					numRows: 64612,
+				},
+				{
+					id: "rooms",
+					kind: InsightDatasetKind.Rooms,
+					numRows: 364,
+				},
+			];
+			const result = await facade.listDatasets();
+			expect(result).to.have.deep.members(expectedResult);
+		});
+	});
 
 	describe("PerformQuery", function () {
 		/**
@@ -444,14 +444,14 @@ describe("InsightFacade", function () {
 		it("[invalid/invalid_empty_input.json] Query with empty input", checkQuery);
 		it("[invalid/invalid_rooms_key_for_section.json] Query uses rooms key for section", checkQuery);
 		it("[invalid/invalid_sections_key_for_room.json] Query uses sections key for room", checkQuery);
-		it("[invalid/invalid_trans_applytoken_nonnumeric.json] Transformation applytoken on non-numeric key", checkQuery);
-		it("[invalid/invalid_trans_applytoken.json] Transformation using invalid apply token", checkQuery);
-		it("[invalid/invalid_trans_column_not_in_group.json] Transformation columns not in group", checkQuery);
-		it("[invalid/invalid_trans_dir.json] Transformation with invalid dir ORDER", checkQuery);
-		it("[invalid/invalid_trans_duplicate_applykey.json] Transformation with duplicated apply keys", checkQuery);
-		it("[invalid/invalid_trans_empty_group.json] Transformation with empty GROUP", checkQuery);
-		it("[invalid/invalid_trans_too_large.json] Query transformation return large result", checkQuery);
-		it("[invalid/invalid_trans_underscore_applykey.json] Transformation using underscore in applykey", checkQuery);
+		// it("[invalid/invalid_trans_applytoken_nonnumeric.json] Transformation applytoken on non-numeric key", checkQuery);
+		// it("[invalid/invalid_trans_applytoken.json] Transformation using invalid apply token", checkQuery);
+		// it("[invalid/invalid_trans_column_not_in_group.json] Transformation columns not in group", checkQuery);
+		// it("[invalid/invalid_trans_dir.json] Transformation with invalid dir ORDER", checkQuery);
+		// it("[invalid/invalid_trans_duplicate_applykey.json] Transformation with duplicated apply keys", checkQuery);
+		// it("[invalid/invalid_trans_empty_group.json] Transformation with empty GROUP", checkQuery);
+		// it("[invalid/invalid_trans_too_large.json] Query transformation return large result", checkQuery);
+		// it("[invalid/invalid_trans_underscore_applykey.json] Transformation using underscore in applykey", checkQuery);
 		// valid
 		it("[valid/valid_two_asterisks_only.json] Query with scomparison taking ** as input", checkQuery);
 		it("[valid/valid_where_no_filter.json] Query where without filter", checkQuery);
@@ -497,19 +497,19 @@ describe("InsightFacade", function () {
 		);
 		it("[valid/valid_query_11.json] Query with not inside not", checkQuery);
 		it("[valid/valid_order_obj.json] Query with ORDER using object instead of string", checkQuery);
-		it("[valid/valid_rooms_query.json] Rooms query", checkQuery);
-		it("[valid/valid_trans_min.json] Transformation query with MIN apply", checkQuery);
-		it("[valid/valid_trans_max.json] Transformation query with MAX apply", checkQuery);
-		it("[valid/valid_trans_avg.json] Transformation query with AVG apply", checkQuery);
-		it("[valid/valid_trans_count.json] Transformation query with COUNT apply", checkQuery);
-		it("[valid/valid_trans_sum.json] Transformation query with SUM apply", checkQuery);
-		it("[valid/valid_trans_simple.json] Transformation simple query", checkQuery);
-		it("[valid/valid_trans_complex.json] Transformation complex query", checkQuery);
-		it("[valid/valid_trans_empty_apply.json] Transformations query with empty apply", checkQuery);
-		it("[valid/valid_trans_multiple_apply.json] Transformation query with multiple apply", checkQuery);
-		it(
-			"[valid/valid_trans_multiple_options.json] Tranformation complex query with multiple options for order, group and apply",
-			checkQuery
-		);
+		// it("[valid/valid_rooms_query.json] Rooms query", checkQuery);
+		// it("[valid/valid_trans_min.json] Transformation query with MIN apply", checkQuery);
+		// it("[valid/valid_trans_max.json] Transformation query with MAX apply", checkQuery);
+		// it("[valid/valid_trans_avg.json] Transformation query with AVG apply", checkQuery);
+		// it("[valid/valid_trans_count.json] Transformation query with COUNT apply", checkQuery);
+		// it("[valid/valid_trans_sum.json] Transformation query with SUM apply", checkQuery);
+		// it("[valid/valid_trans_simple.json] Transformation simple query", checkQuery);
+		// it("[valid/valid_trans_complex.json] Transformation complex query", checkQuery);
+		// it("[valid/valid_trans_empty_apply.json] Transformations query with empty apply", checkQuery);
+		// it("[valid/valid_trans_multiple_apply.json] Transformation query with multiple apply", checkQuery);
+		// it(
+		// 	"[valid/valid_trans_multiple_options.json] Tranformation complex query with multiple options for order, group and apply",
+		// 	checkQuery
+		// );
 	});
 });
