@@ -1,0 +1,15 @@
+{
+	"title": "Query uses sections key for room",
+	"input": {
+		"WHERE": {},
+		"OPTIONS": {
+			"COLUMNS": [
+				"rooms_name",
+				"rooms_seats",
+				"rooms_title"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

@@ -1,0 +1,38 @@
+{
+	"title": "Transformation with invalid dir ORDER",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"GT": {
+						"sections_avg": 94
+					}
+				},
+				{
+					"LT": {
+						"sections_avg": 95
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_dept",
+				"sections_id",
+				"sections_uuid",
+				"sections_avg",
+				"sections_year"
+			],
+			"ORDER": {
+				"dir": "ASC",
+				"keys": [
+					"sections_avg",
+					"sections_year",
+					"sections_dept"
+				]
+			}
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

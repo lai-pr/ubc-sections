@@ -1,4 +1,5 @@
 import {
+	ApplyToken,
 	Filter,
 	InsightDatasetKind,
 	InsightError,
@@ -8,14 +9,14 @@ import {
 	Neg,
 	Options,
 	Query,
-	ResultTooLargeError, Room,
+	ResultTooLargeError,
+	Room,
 	SComp,
 	Section,
 } from "./IInsightFacade";
 import JSZip from "jszip";
 import InsightFacadeHHelper from "./InsightFacadeHHelper";
-import {ChildNode} from "parse5/dist/tree-adapters/default";
-import Decimal from "decimal.js";
+import { ChildNode } from "parse5/dist/tree-adapters/default";
 
 export default class InsightFacadeHelper extends InsightFacadeHHelper {
 	public async validateInputs(id: string, kind: InsightDatasetKind): Promise<void> {
@@ -89,7 +90,9 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 						lon !== undefined
 					) {
 						validRooms.push(
-							new Room(fullName, shortName,
+							new Room(
+								fullName,
+								shortName,
 								number,
 								`${shortName}_${number}`,
 								address,
@@ -98,7 +101,8 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 								parseInt(seats, 10),
 								type,
 								furniture,
-								href)
+								href
+							)
 						);
 					}
 				}
@@ -112,13 +116,13 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		const buildingsOrRooms: Map<string, string>[] = [];
 		const recurseNode = (node: ChildNode): void => {
 			if (node.nodeName === "tr") {
-				const buildingInfos = node.childNodes.filter(childNode => childNode.nodeName === "td");
+				const buildingInfos = node.childNodes.filter((childNode) => childNode.nodeName === "td");
 				buildingsOrRooms.push(fn(buildingInfos));
 			}
 			if ("childNodes" in node) {
-				node.childNodes.forEach(childNode => recurseNode(childNode));
+				node.childNodes.forEach((childNode) => recurseNode(childNode));
 			}
-		}
+		};
 		recurseNode(validTable);
 		return buildingsOrRooms;
 	}
@@ -146,8 +150,8 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 			throw new InsightError("invalid content argument to addDataset");
 		}
 		const validTables = await this.getTables(datasetHTML);
-		if (validTables.length ===  0) {
-			throw new InsightError("Invalid content argument to addDataset: no valid table")
+		if (validTables.length === 0) {
+			throw new InsightError("Invalid content argument to addDataset: no valid table");
 		}
 		return this.getBuildingsOrRooms(validTables[0], this.getBuilding);
 	}
@@ -279,10 +283,10 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 			throw new InsightError("empty columns");
 		}
 		if (options?.ORDER !== undefined) {
-			const order= options.ORDER;
+			const order = options.ORDER;
 			if (typeof order === "string" && !options.COLUMNS.includes(order)) {
 				throw new InsightError("order key is not present in column");
-			} else if(typeof order === "object") {
+			} else if (typeof order === "object") {
 				for (const key of order.keys) {
 					if (!options.COLUMNS.includes(key)) {
 						throw new InsightError("order key is not present in column");
@@ -292,7 +296,6 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		}
 	}
 
-
 	public validateQuery(q: Query): InsightResult[] {
 		if (q?.WHERE === undefined) {
 			throw new InsightError("query missing where");
@@ -300,18 +303,135 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 		if (q?.OPTIONS === undefined) {
 			throw new InsightError("query missing options");
 		}
-		const options = 2;
-		if (Object.keys(q).length !== options) {
-			throw new InsightError("incorrect options in query");
-		}
+		// const options = 3;
+		// if (Object.keys(q).length !== options) {
+		// 	throw new InsightError("incorrect options in query");
+		// }
 		this.validateOptions(q.OPTIONS);
 		let result: InsightResult[] = [];
+		const apply_names_array: string[] = [];
+		if (q.TRANSFORMATIONS !== undefined) {
+			for (let entry of q.TRANSFORMATIONS.APPLY) {
+				const apply_name = Object.keys(entry)[0];
+				apply_names_array.push(apply_name);
+			}
+		}
 		for (const column of q.OPTIONS.COLUMNS) {
-			if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
+			if (apply_names_array.includes(column)) {
+				continue;
+			} else if (!this.validateKey(column, "sfields") && !this.validateKey(column, "mfields")) {
 				throw new InsightError("column contains invalid key");
 			}
 		}
 		const validFilter = Object.keys(q.WHERE).length === 0 ? this.queryDataset : this.validateFilter(q.WHERE);
+		if (q.TRANSFORMATIONS !== undefined) {
+			const GROUP = q.TRANSFORMATIONS.GROUP;
+			if (GROUP.length === 0) {
+				throw new InsightError("Error: Empty Group");
+			}
+			const APPLY = q.TRANSFORMATIONS.APPLY;
+			const dataset = validFilter;
+			const valid_fields = GROUP.map((group_individual) => group_individual.split("_")[1]);
+			const dataset_name = GROUP[0].split("_")[0];
+			interface hashmap_object {
+				apply_key: string;
+				hashmap: Map<string, number>;
+			}
+			const hashmap_object_array: hashmap_object[] = [];
+			var parsed_json_array: InsightResult[] = [];
+			if (APPLY.length === 0) {
+				const valid_groupings = this.transformGroup(dataset, valid_fields, dataset_name);
+				return Array.from(valid_groupings.values());
+			}
+			const visited_apply_keys: string[] = [];
+			for (const apply of APPLY) {
+				const apply_key = Object.keys(apply)[0];
+				const apply_rule = apply[apply_key];
+				const apply_token = Object.keys(apply_rule)[0];
+				const apply_field = apply_rule[apply_token as ApplyToken];
+				var HashMap: Map<string, number> = new Map();
+				if (visited_apply_keys.includes(apply_key)) {
+					throw new InsightError("Error: Apply key already exists");
+				}
+				const total_keys: string[] = [];
+				for (let obj of APPLY) {
+					var key = Object.keys(obj)[0];
+					total_keys.push(key);
+				}
+				for (let obj of q.OPTIONS.COLUMNS) {
+					if (total_keys.includes(obj)) {
+						continue;
+					} else if (!GROUP.includes(obj)) {
+						throw new InsightError("Error: Transformation columns not in group");
+					}
+				}
+				if (apply_key.includes("_")) {
+					throw new InsightError("Error: Apply key has a underscore");
+				}
+				if (apply_token == "MIN") {
+					HashMap = this.transformMin(dataset, valid_fields, apply_field);
+				} else if (apply_token == "MAX") {
+					HashMap = this.transformMax(dataset, valid_fields, apply_field);
+				} else if (apply_token == "AVG") {
+					HashMap = this.transformAverage(dataset, valid_fields, apply_field);
+				} else if (apply_token == "COUNT") {
+					HashMap = this.transformCount(dataset, valid_fields, apply_field);
+				} else if (apply_token == "SUM") {
+					HashMap = this.transformSum(dataset, valid_fields, apply_field);
+				} else {
+					throw new InsightError("Error: Invalid apply token");
+				}
+				const myHashmapObject: hashmap_object = {
+					apply_key: apply_key,
+					hashmap: HashMap,
+				};
+				hashmap_object_array.push(myHashmapObject);
+				visited_apply_keys.push(apply_key);
+			}
+			if (APPLY !== undefined) {
+				for (let object of hashmap_object_array) {
+					for (let [key, value] of object.hashmap.entries()) {
+						const result: string[] = key.split("|");
+						var parsed_entry: InsightResult = {};
+						for (let [index, inner_value] of result.entries()) {
+							parsed_entry[GROUP[index]] = inner_value;
+						}
+						let matchFound = false;
+						for (let item of parsed_json_array) {
+							let isMatch = true;
+							for (let key of Object.keys(parsed_entry)) {
+								if (parsed_entry[key] !== item[key]) {
+									isMatch = false;
+									break;
+								}
+							}
+							if (isMatch) {
+								item[object.apply_key] = value;
+								matchFound = true;
+								break;
+							}
+						}
+						if (!matchFound) {
+							parsed_entry[object.apply_key] = value;
+							parsed_json_array.push(parsed_entry);
+						}
+					}
+				}
+			}
+			result = parsed_json_array;
+			const tooLarge = 5000;
+			if (result.length >= tooLarge) {
+				throw new ResultTooLargeError("result is too large");
+			}
+			if (q.OPTIONS?.ORDER !== undefined) {
+				if (typeof q.OPTIONS.ORDER === "string") {
+					result = this.orderResultString(result, q.OPTIONS.ORDER);
+				} else {
+					result = this.orderResult(result, q.OPTIONS.ORDER);
+				}
+			}
+			return result;
+		}
 		for (const section of validFilter) {
 			const queriedResult: Record<string, string | number> = {};
 			for (const column of q.OPTIONS.COLUMNS) {
