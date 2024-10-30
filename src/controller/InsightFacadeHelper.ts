@@ -329,42 +329,78 @@ export default class InsightFacadeHelper extends InsightFacadeHHelper {
 			const APPLY = q.TRANSFORMATIONS.APPLY;
 			const dataset = validFilter;
 			const valid_fields = GROUP.map((group_individual) => group_individual.split("_")[1]);
-			var HashMap: Map<string, number> = new Map();
+			const dataset_name = GROUP[0].split("_")[0]
+			console.log(dataset_name)
+			interface hashmap_object {
+				apply_key: string
+				hashmap: Map<string, number> 
+			}
+			const hashmap_object_array: hashmap_object[] = []
 			var parsed_json_array: InsightResult[] = [];
-
+			if (APPLY.length === 0) {
+				const valid_groupings = this.transformGroup(dataset, valid_fields, dataset_name);
+				console.log(Array.from(valid_groupings.values()))
+				return Array.from(valid_groupings.values())
+			}
 			for (const apply of APPLY) {
 				const apply_key = Object.keys(apply)[0];
 				const apply_rule = apply[apply_key];
 				const apply_token = Object.keys(apply_rule)[0];
-				const apply_name = apply_rule[apply_token as ApplyToken];
+				const apply_field = apply_rule[apply_token as ApplyToken];
+				var HashMap: Map<string, number> = new Map();
 
 				if (apply_token == "MIN") {
-					HashMap = this.transformMin(dataset, valid_fields, apply_name);
+					HashMap = this.transformMin(dataset, valid_fields, apply_field);
 				}
 				if (apply_token == "MAX") {
-					HashMap = this.transformMax(dataset, valid_fields, apply_name);
+					HashMap = this.transformMax(dataset, valid_fields, apply_field);
 				}
 				if (apply_token == "AVG") {
-					HashMap = this.transformAverage(dataset, valid_fields, apply_name);
+					HashMap = this.transformAverage(dataset, valid_fields, apply_field);
 				}
 				if (apply_token == "COUNT") {
-					HashMap = this.transformCount(dataset, valid_fields, apply_name);
+					HashMap = this.transformCount(dataset, valid_fields, apply_field);
 				}
 				if (apply_token == "SUM") {
-					HashMap = this.transformSum(dataset, valid_fields, apply_name);
+					HashMap = this.transformSum(dataset, valid_fields, apply_field);
 				}
-
-				for (let [key, value] of HashMap.entries()) {
-					const result: string[] = key.split("|");
-					var parsed_entry: InsightResult = {};
-					for (let [index, inner_value] of result.entries()) {
-						parsed_entry[GROUP[index]] = inner_value;
+				const myHashmapObject: hashmap_object = {
+					apply_key: apply_key,
+					hashmap: HashMap 
+				};
+				hashmap_object_array.push(myHashmapObject)
+			}
+			if (APPLY !== undefined) {
+				for (let object of hashmap_object_array) {
+					for (let [key, value] of object.hashmap.entries()) {
+						const result: string[] = key.split("|");
+						var parsed_entry: InsightResult = {};
+						for (let [index, inner_value] of result.entries()) {
+							parsed_entry[GROUP[index]] = inner_value;
+						}
+						let matchFound = false;
+						for (let item of parsed_json_array) {
+							let isMatch = true;
+							for (let key of Object.keys(parsed_entry)) {
+								if (parsed_entry[key] !== item[key]) {
+									isMatch = false;
+									break;
+								}
+							}
+							if (isMatch) {
+								item[object.apply_key] = value;
+								matchFound = true;
+								break;
+							}
+						}
+						if (!matchFound) {
+							parsed_entry[object.apply_key] = value;
+							parsed_json_array.push(parsed_entry);
+						}
 					}
-					parsed_entry[apply_key] = value;
-					parsed_json_array.push(parsed_entry);
 				}
 			}
-			result = parsed_json_array;
+			result = parsed_json_array
 			const tooLarge = 5000;
 			if (result.length >= tooLarge) {
 				throw new ResultTooLargeError("result is too large");

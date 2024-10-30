@@ -324,7 +324,26 @@ export default class InsightFacadeHHelper {
 			return sortResults(a, b, order.keys[i]);
 		});
 	}
-
+	
+	public transformGroup(
+		dataset: Section[] | Set<Section>,
+		valid_fields: string[],
+		dataset_name: string
+	): Map<string, InsightResult> {
+		var HashMap = new Map<string, InsightResult>();
+		for (const entry of dataset) {
+			const entry_json: InsightResult = {};
+			const filtered_entry = valid_fields.map((key) => entry[key as SectionKey]);
+			const keys_concat_string = filtered_entry.join("|");
+			for (let [index, field] of filtered_entry.entries()) {
+				entry_json[dataset_name + "_" + valid_fields[index]] = field;
+			}
+			// Add entry_json to the set
+			HashMap.set(keys_concat_string, entry_json);
+		}
+		return HashMap;
+	}
+	
 	public transformMin(
 		dataset: Section[] | Set<Section>,
 		valid_fields: string[],
