@@ -90,7 +90,7 @@ function orderResult(result: InsightResult[], order: Order): InsightResult[] {
 	const sortResults = (a: InsightResult, b: InsightResult, key: string): number => {
 		const aOrder = a[key];
 		const bOrder = b[key];
-		if (aOrder === bOrder && i < order.keys.length) {
+		if (aOrder === bOrder && i < order.keys.length - 1) {
 			return sortResults(a, b, order.keys[++i]);
 		}
 		if (order.dir === "UP") {
@@ -193,6 +193,30 @@ export function validateFilter(filter: Filter): Set<Section> {
 	throw new InsightError("invalid query keys");
 }
 
+function validateOrder(options: Options): void {
+	const noKeys = 2;
+	const order = options.ORDER;
+	if (typeof order === "string" && !options.COLUMNS.includes(order)) {
+		throw new InsightError("order key is not present in column");
+	} else if (typeof order === "object") {
+		const ord = options.ORDER as Order;
+		if (ord?.dir === undefined || ord?.keys === undefined) {
+			throw new InsightError("invalid order object");
+		}
+		if (Object.keys(ord).length !== noKeys) {
+			throw new InsightError("invalid keys in object");
+		}
+		if (ord.keys.length === 0) {
+			throw new InsightError("empty order keys");
+		}
+		for (const key of order.keys) {
+			if (!options.COLUMNS.includes(key)) {
+				throw new InsightError("order key is not present in column");
+			}
+		}
+	}
+}
+
 function validateOptions(options: Options): void {
 	const noOptions = 2;
 	if (Object.keys(options).length > noOptions) {
@@ -209,16 +233,7 @@ function validateOptions(options: Options): void {
 		throw new InsightError("empty columns");
 	}
 	if (options?.ORDER !== undefined) {
-		const order = options.ORDER;
-		if (typeof order === "string" && !options.COLUMNS.includes(order)) {
-			throw new InsightError("order key is not present in column");
-		} else if (typeof order === "object") {
-			for (const key of order.keys) {
-				if (!options.COLUMNS.includes(key)) {
-					throw new InsightError("order key is not present in column");
-				}
-			}
-		}
+		validateOrder(options);
 	}
 }
 
