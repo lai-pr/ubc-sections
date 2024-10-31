@@ -13,6 +13,7 @@ import {
 	Section,
 } from "../controller/IInsightFacade";
 import { queryDataset, validateKey } from "./SharedVariables";
+import { performQWithTransformation } from "./Transformations";
 
 function performSComp(sfield: keyof Section, val: string): Set<Section> {
 	const filteredSections = new Set<Section>();
@@ -221,7 +222,8 @@ function validateOptions(options: Options): void {
 	}
 }
 
-function performQWithoutTransformation(q: Query, result: InsightResult[]): void {
+function performQWithoutTransformation(q: Query): InsightResult[] {
+	const result: InsightResult[] = [];
 	for (const column of q.OPTIONS.COLUMNS) {
 		if (!validateKey(column, "fields")) {
 			throw new InsightError("column contains invalid key");
@@ -235,15 +237,31 @@ function performQWithoutTransformation(q: Query, result: InsightResult[]): void 
 		}
 		result.push(queriedResult);
 	}
+	return result;
 }
 
 export function performQ(q: Query): InsightResult[] {
 	validateQ(q);
 	let result: InsightResult[] = [];
 	if (q?.TRANSFORMATIONS === undefined) {
-		performQWithoutTransformation(q, result);
+		result = performQWithoutTransformation(q);
+	} else {
+		const applyNamesArray: string[] = [];
+		if (q.TRANSFORMATIONS !== undefined) {
+			for (const entry of q.TRANSFORMATIONS.APPLY) {
+				applyNamesArray.push(Object.keys(entry)[0]);
+			}
+		}
+		for (const column of q.OPTIONS.COLUMNS) {
+			if (applyNamesArray.includes(column)) {
+				continue;
+			} else if (!validateKey(column, "sfields") && !validateKey(column, "mfields")) {
+				throw new InsightError("column contains invalid key");
+			}
+		}
+		const validFilter = Object.keys(q.WHERE).length === 0 ? queryDataset : validateFilter(q.WHERE);
+		result = performQWithTransformation(q, validFilter);
 	}
-	// TODO else performQWithTransformation
 	const tooLarge = 5000;
 	if (result.length >= tooLarge) {
 		throw new ResultTooLargeError("result is too large");
