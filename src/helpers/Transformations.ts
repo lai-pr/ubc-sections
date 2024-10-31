@@ -107,7 +107,7 @@ function validateTransformations(transformations: Transformations): void {
 	}
 	const transOptions = 2;
 	if (Object.keys(transformations).length !== transOptions) {
-		throw new InsightError("invalid transformation present")
+		throw new InsightError("invalid transformation present");
 	}
 	if (!Array.isArray(transformations.GROUP) || transformations.GROUP.length === 0) {
 		throw new InsightError("empty group");
