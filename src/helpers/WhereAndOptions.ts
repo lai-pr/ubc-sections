@@ -261,21 +261,7 @@ export function performQ(q: Query): InsightResult[] {
 	if (q?.TRANSFORMATIONS === undefined) {
 		result = performQWithoutTransformation(q);
 	} else {
-		const applyNamesArray: string[] = [];
-		if (q.TRANSFORMATIONS !== undefined) {
-			for (const entry of q.TRANSFORMATIONS.APPLY) {
-				applyNamesArray.push(Object.keys(entry)[0]);
-			}
-		}
-		for (const column of q.OPTIONS.COLUMNS) {
-			if (applyNamesArray.includes(column)) {
-				continue;
-			} else if (!validateKey(column, "fields")) {
-				throw new InsightError("column contains invalid key");
-			}
-		}
-		const validFilter = Object.keys(q.WHERE).length === 0 ? queryDataset : validateFilter(q.WHERE);
-		result = performQWithTransformation(q, validFilter);
+		result = performQWithTransformation(q);
 	}
 	const tooLarge = 5000;
 	if (result.length >= tooLarge) {
