@@ -9,6 +9,7 @@ import {
 	Section,
 	SectionKey,
 } from "../controller/IInsightFacade";
+import { validateKey } from "./SharedVariables";
 
 export function performQWithTransformation(q: Query, dataset: Section[] | Set<Section>): InsightResult[] {
 	const group = q.TRANSFORMATIONS.GROUP;
@@ -16,6 +17,11 @@ export function performQWithTransformation(q: Query, dataset: Section[] | Set<Se
 		throw new InsightError("empty group");
 	}
 	const apply = q.TRANSFORMATIONS.APPLY;
+	for (const key of group) {
+		if (!validateKey(key, "fields")) {
+			throw new InsightError("group contains invalid keys");
+		}
+	}
 	const groupFields = group.map((group_individual) => group_individual.split("_")[1]);
 	const datasetName = group[0].split("_")[0];
 	const applyMapObjectArray: ApplyMapObject[] = [];
@@ -29,16 +35,15 @@ export function performQWithTransformation(q: Query, dataset: Section[] | Set<Se
 		const applyRule = entry[applyKey];
 		const applyToken = Object.keys(entry[applyKey])[0];
 		const applyField = applyRule[applyToken as ApplyToken];
+		if (!validateKey(applyField, "fields")) {
+			throw new InsightError("invalid apply field");
+		}
 		validateApply(visitedKeys, applyKey, apply, group, q);
 		const applyMapObject: ApplyMapObject = createApplyMap(applyToken, groupFields, applyKey, applyField, dataset);
 		applyMapObjectArray.push(applyMapObject);
 		visitedKeys.push(applyKey);
 	}
-	if (apply !== undefined) {
-		return constructResult(group, applyMapObjectArray);
-	} else {
-		throw new InsightError("apply is undefined");
-	}
+	return constructResult(group, applyMapObjectArray);
 }
 
 function validateApply(visitedKeys: string[], applyKey: string, apply: Apply[], group: string[], q: Query): void {
