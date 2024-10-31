@@ -255,7 +255,7 @@ export function performQ(q: Query): InsightResult[] {
 		for (const column of q.OPTIONS.COLUMNS) {
 			if (applyNamesArray.includes(column)) {
 				continue;
-			} else if (!validateKey(column, "sfields") && !validateKey(column, "mfields")) {
+			} else if (!validateKey(column, "fields")) {
 				throw new InsightError("column contains invalid key");
 			}
 		}
