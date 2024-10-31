@@ -167,6 +167,11 @@ export class ResultTooLargeError extends Error {
 	}
 }
 
+export interface ApplyMapObject {
+	applyKey: string;
+	applyMap: Map<string, number>;
+}
+
 export interface IInsightFacade {
 	/**
 	 * Add a dataset to insightUBC.
