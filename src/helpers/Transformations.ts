@@ -12,25 +12,23 @@ import {
 import { validateKey } from "./SharedVariables";
 
 export function performQWithTransformation(q: Query, dataset: Section[] | Set<Section>): InsightResult[] {
-	const group = q.TRANSFORMATIONS.GROUP;
-	if (group.length === 0) {
+	if (q.TRANSFORMATIONS.GROUP.length === 0) {
 		throw new InsightError("empty group");
 	}
-	const apply = q.TRANSFORMATIONS.APPLY;
-	for (const key of group) {
+	for (const key of q.TRANSFORMATIONS.GROUP) {
 		if (!validateKey(key, "fields")) {
 			throw new InsightError("group contains invalid keys");
 		}
 	}
-	const groupFields = group.map((group_individual) => group_individual.split("_")[1]);
-	const datasetName = group[0].split("_")[0];
+	const groupFields = q.TRANSFORMATIONS.GROUP.map((group_individual) => group_individual.split("_")[1]);
+	const datasetName = q.TRANSFORMATIONS.GROUP[0].split("_")[0];
 	const applyMapObjectArray: ApplyMapObject[] = [];
 	const visitedKeys: string[] = [];
-	if (apply.length === 0) {
+	if (q.TRANSFORMATIONS.APPLY.length === 0) {
 		const validGroupings = transformGroup(dataset, groupFields, datasetName);
 		return Array.from(validGroupings.values());
 	}
-	for (const entry of apply) {
+	for (const entry of q.TRANSFORMATIONS.APPLY) {
 		const applyKey = Object.keys(entry)[0];
 		const applyRule = entry[applyKey];
 		const applyToken = Object.keys(entry[applyKey])[0];
@@ -38,12 +36,28 @@ export function performQWithTransformation(q: Query, dataset: Section[] | Set<Se
 		if (!validateKey(applyField, "fields")) {
 			throw new InsightError("invalid apply field");
 		}
-		validateApply(visitedKeys, applyKey, apply, group, q);
+		validateApply(visitedKeys, applyKey, q.TRANSFORMATIONS.APPLY, q.TRANSFORMATIONS.GROUP, q);
 		const applyMapObject: ApplyMapObject = createApplyMap(applyToken, groupFields, applyKey, applyField, dataset);
 		applyMapObjectArray.push(applyMapObject);
 		visitedKeys.push(applyKey);
 	}
-	return constructResult(group, applyMapObjectArray);
+	const result = constructResult(q.TRANSFORMATIONS.GROUP, applyMapObjectArray);
+	return parseResult(q, result);
+}
+
+function parseResult(q: Query, result: InsightResult[]): InsightResult[] {
+	const dummyArray: string[] = [];
+	for (const entry of q.TRANSFORMATIONS.GROUP) {
+		if (!q.OPTIONS.COLUMNS.includes(entry)) {
+			dummyArray.push(entry);
+		}
+	}
+	for (const entry of result) {
+		for (const innerEntry of dummyArray) {
+			delete entry[innerEntry];
+		}
+	}
+	return result;
 }
 
 function validateApply(visitedKeys: string[], applyKey: string, apply: Apply[], group: string[], q: Query): void {
@@ -197,7 +211,8 @@ function transformAverage(
 		} else {
 			const newArray: number[] = [currentEntryValue];
 			arrayHashMap.set(groupName, newArray);
-			averageHashMap.set(groupName, currentEntryValue);
+			const maxNum = 2;
+			averageHashMap.set(groupName, Number(currentEntryValue.toFixed(maxNum)));
 		}
 	}
 	return averageHashMap;
