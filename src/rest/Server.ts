@@ -3,11 +3,14 @@ import { StatusCodes } from "http-status-codes";
 import Log from "@ubccpsc310/folder-test/build/Log";
 import * as http from "http";
 import cors from "cors";
+import InsightFacade from "../controller/InsightFacade";
+import { InsightDatasetKind, InsightError, NotFoundError } from "../controller/IInsightFacade";
 
 export default class Server {
 	private readonly port: number;
 	private express: Application;
 	private server: http.Server | undefined;
+	private insightFacade: InsightFacade;
 
 	constructor(port: number) {
 		Log.info(`Server::<init>( ${port} )`);
@@ -16,6 +19,7 @@ export default class Server {
 
 		this.registerMiddleware();
 		this.registerRoutes();
+		this.insightFacade = new InsightFacade();
 
 		// NOTE: you can serve static frontend files in from your express server
 		// by uncommenting the line below. This makes files in ./frontend/public
@@ -88,7 +92,68 @@ export default class Server {
 		// http://localhost:4321/echo/hello
 		this.express.get("/echo/:msg", Server.echo);
 
-		// TODO: your other endpoints should go here
+		this.express.put("/dataset/:id/:kind", this.putDatasetHandler.bind(this));
+		this.express.delete("/dataset/:id", this.deleteDatasetHandler.bind(this));
+		this.express.post("/query", this.postQueryHandler.bind(this));
+		this.express.get("/datasets", this.getDatasetsHandler.bind(this));
+	}
+
+	private async getDatasetsHandler(_: Request, res: Response): Promise<void> {
+		const listDatasetsResult = await this.insightFacade.listDatasets();
+		Log.info("Results for listDatasets() obtained successfully");
+		res.status(StatusCodes.OK).json({ result: listDatasetsResult });
+	}
+
+	private async postQueryHandler(req: Request, res: Response): Promise<void> {
+		try {
+			const query = req.body;
+			const performQueryResult = await this.insightFacade.performQuery(query);
+			Log.info("Queried successfully");
+			res.status(StatusCodes.OK).json({ result: performQueryResult });
+		} catch (err) {
+			Log.error(err);
+			res.status(StatusCodes.BAD_REQUEST).json({ error: (err as Error).message });
+		}
+	}
+
+	private async deleteDatasetHandler(req: Request, res: Response): Promise<void> {
+		try {
+			const { id } = req.params;
+			const removeDatasetResult = await this.insightFacade.removeDataset(id);
+			Log.info(`Dataset ${id} removed successfully`);
+			res.status(StatusCodes.OK).json({ result: removeDatasetResult });
+		} catch (err) {
+			Log.error(err);
+			if (err instanceof InsightError) {
+				res.status(StatusCodes.BAD_REQUEST).json({ error: (err as Error).message });
+			} else if (err instanceof NotFoundError) {
+				res.status(StatusCodes.NOT_FOUND).json({ error: (err as Error).message });
+			}
+		}
+	}
+
+	private async putDatasetHandler(req: Request, res: Response): Promise<void> {
+		try {
+			const { id, kind } = req.params;
+			const datasetBuffer: Buffer = req.body;
+			const datasetBase64 = datasetBuffer.toString("base64");
+			let addDatasetResult;
+			if (kind === "sections") {
+				addDatasetResult = await this.insightFacade.addDataset(id, datasetBase64, InsightDatasetKind.Sections);
+				Log.info("Sections dataset added succesfully");
+				res.status(StatusCodes.OK).json({ result: addDatasetResult });
+			} else if (kind === "rooms") {
+				addDatasetResult = await this.insightFacade.addDataset(id, datasetBase64, InsightDatasetKind.Rooms);
+				Log.info("Rooms dataset added succesfully");
+				res.status(StatusCodes.OK).json({ result: addDatasetResult });
+			} else {
+				Log.error("invalid kind argument to add dataset");
+				res.status(StatusCodes.BAD_REQUEST).json({ error: "invalid kind argument to add dataset" });
+			}
+		} catch (err) {
+			Log.error(err);
+			res.status(StatusCodes.BAD_REQUEST).json({ error: (err as Error).message });
+		}
 	}
 
 	// The next two methods handle the echo service.
