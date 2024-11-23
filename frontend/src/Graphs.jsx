@@ -5,6 +5,7 @@ import {LeftOutlined, RightOutlined} from '@ant-design/icons';
 import PropTypes from "prop-types";
 
 function Graphs({selectedID}) {
+	const [selectedDept, setSelectedDept] = useState(null);
 	const [activeGraphIndex, setActiveGraphIndex] = useState(0);
 
 	const chartRefs = {
@@ -21,7 +22,11 @@ function Graphs({selectedID}) {
 		sectionsVCourses: useRef(null)
 	};
 
-	const graphs = ["avgVYear", "studentsVDept"];
+	const graphs = ["coursesVDept", "avgVYear", "studentsVDept"];
+
+	useEffect(() => {
+		setSelectedDept(null);
+	}, [selectedID]);
 
 	useEffect(() => {
 		if (selectedID) {
@@ -36,7 +41,7 @@ function Graphs({selectedID}) {
 				}
 			});
 		};
-	}, [selectedID]);
+	}, [selectedID, selectedDept]);
 
 	const getResponse = async function(query) {
 		return await fetch("http://localhost:4321/query", {
@@ -50,6 +55,23 @@ function Graphs({selectedID}) {
 
 	const fetchDataAndCreateGraph = async () => {
 		try {
+			const coursesVDeptResponse = await getResponse({
+				"WHERE": {},
+				"OPTIONS": {
+					"COLUMNS": [`${selectedID}_dept`, "idCount"],
+					"ORDER": `${selectedID}_dept`
+				},
+				"TRANSFORMATIONS": {
+					"GROUP": [`${selectedID}_dept`],
+					"APPLY": [{
+						"idCount": {
+							"COUNT": `${selectedID}_id`
+						}
+					}]
+				}
+			});
+			const jsonCoursesVDeptResponse = await coursesVDeptResponse.json();
+
 			const avgVYearResponse = await getResponse({
 				"WHERE": {},
 				"OPTIONS": {
@@ -93,9 +115,13 @@ function Graphs({selectedID}) {
 			});
 			const jsonStudentsVDeptResponse = await studentsVDeptResponse.json();
 
-			if (!studentsVDeptResponse.ok || !avgVYearResponse.ok) {
+			if (!coursesVDeptResponse.ok || !studentsVDeptResponse.ok || !avgVYearResponse.ok) {
 				message.error("Something went wrong while fetching data to display graphs");
 			} else {
+				if (selectedDept) {
+					await createSectionsVCoursesChart();
+				}
+				createCoursesVDeptChart(jsonCoursesVDeptResponse.result);
 				const result = [];
 				for (const obj of jsonStudentsVDeptResponse.result) {
 					result.push({
@@ -110,6 +136,47 @@ function Graphs({selectedID}) {
 			message.error(err.toString());
 		}
 	};
+
+	const createSectionsVCoursesChart = async () => {
+		try {
+			const sectionsVCourseResponse = await getResponse(
+				{
+					"WHERE": {
+						"IS": {
+							[`${selectedID}_dept`]: selectedDept
+						}
+					},
+					"OPTIONS": {
+						"COLUMNS": [`${selectedID}_id`, "countUUID"],
+						"ORDER": `${selectedID}_id`
+					},
+					"TRANSFORMATIONS": {
+						"GROUP": [`${selectedID}_id`],
+						"APPLY": [
+							{
+								"countUUID": {
+									"COUNT": `${selectedID}_uuid`
+								}
+							}
+						]
+					}
+				}
+			)
+			const jsonSectionsVCoursesResponse = await sectionsVCourseResponse.json();
+			if (chartRefs.sectionsVCourses.current) {
+				const ctx = chartRefs.sectionsVCourses.current.getContext('2d');
+
+				if (chartInstances.sectionsVCourses.current) {
+					chartInstances.sectionsVCourses.current.destroy();
+				}
+
+				chartInstances.sectionsVCourses.current = createGraph("bar", ctx, jsonSectionsVCoursesResponse.result,
+					`${selectedID}_id`, "countUUID", `Number Of Sections Across ${selectedDept.toUpperCase()} courses`);
+			}
+		} catch (err) {
+			message.error(err.toString());
+		}
+	}
 
 	const createGraph = (type, ctx, data, x, y, title, onClick = null) => {
 		return new Chart(ctx, {
@@ -179,6 +246,13 @@ function Graphs({selectedID}) {
 		});
 	};
 
+	const handleDeptClick = (event, elements) => {
+		if (elements.length > 0) {
+			const clickedDept = event.chart.data.labels[elements[0].index];
+			setSelectedDept(clickedDept);
+		}
+	};
+
 	const createAvgVYearChart = (data) => {
 		const ctx = chartRefs.avgVYear.current.getContext('2d');
 		if (chartInstances.avgVYear.current) {
@@ -186,6 +260,15 @@ function Graphs({selectedID}) {
 		}
 		chartInstances.avgVYear.current = createGraph("line", ctx, data,
 			`${selectedID}_year`, "overallAvg", "Overall Average Trend Across The Years");
+	};
+
+	const createCoursesVDeptChart = (data) => {
+		const ctx = chartRefs.coursesVDept.current.getContext('2d');
+		if (chartInstances.coursesVDept.current) {
+			chartInstances.coursesVDept.current.destroy();
+		}
+		chartInstances.coursesVDept.current = createGraph("bar", ctx, data,
+			`${selectedID}_dept`, "idCount", "Number Of Courses Across Departments", handleDeptClick);
 	};
 
 	const createStudentsVDeptGraph = (data) => {
@@ -218,6 +301,7 @@ function Graphs({selectedID}) {
 					<div style={{width: '100%', padding: '0 40px'}}>
 						{graphs.map((graph, i) => (
 							<div key={graph} style={{display: activeGraphIndex === i ? 'block' : 'none'}}>
+								{i === 0 && selectedDept && <canvas ref={chartRefs.sectionsVCourses}/>}
 								<canvas ref={chartRefs[graph]} />
 							</div>
 						))}
