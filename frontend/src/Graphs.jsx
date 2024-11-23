@@ -12,14 +12,18 @@ function Graphs({selectedID}) {
 		coursesVDept: useRef(null),
 		studentsVDept: useRef(null),
 		avgVYear: useRef(null),
-		sectionsVCourses: useRef(null)
+		sectionsVCourses: useRef(null),
+		avgVYearDept: useRef(null),
+		studentsVDeptCourse: useRef(null)
 	};
 
 	const chartInstances = {
 		coursesVDept: useRef(null),
 		studentsVDept: useRef(null),
 		avgVYear: useRef(null),
-		sectionsVCourses: useRef(null)
+		sectionsVCourses: useRef(null),
+		avgVYearDept: useRef(null),
+		studentsVDeptCourse: useRef(null)
 	};
 
 	const graphs = ["coursesVDept", "avgVYear", "studentsVDept"];
@@ -129,13 +133,112 @@ function Graphs({selectedID}) {
 						"totalRegistrations": Number(obj["passSum"]) + Number(obj["failSum"]) + Number(obj["auditSum"])
 					});
 				}
+				if (selectedDept) {
+					await createYearsVSectionsDeptChart();
+				}
 				createAvgVYearChart(jsonAvgVYearResponse.result);
+				if (selectedDept) {
+					await createStudentsVDeptCourseChart();
+				}
 				createStudentsVDeptGraph(result);
 			}
 		} catch (err) {
 			message.error(err.toString());
 		}
 	};
+
+	const createStudentsVDeptCourseChart = async () => {
+		try {
+			const studentsVDeptCourse = await getResponse(
+				{
+					"WHERE": {
+						"IS": {
+							[`${selectedID}_dept`]: selectedDept
+						}
+					},
+					"OPTIONS": {
+						"COLUMNS": [`${selectedID}_id`, "passSum", "failSum", "auditSum"],
+						"ORDER": `${selectedID}_id`
+					},
+					"TRANSFORMATIONS": {
+						"GROUP": [`${selectedID}_id`],
+						"APPLY": [{
+							"passSum": {
+								"SUM": `${selectedID}_pass`
+							}
+						}, {
+							"failSum": {
+								"SUM": `${selectedID}_fail`
+							}
+						}, {
+							"auditSum": {
+								"SUM": `${selectedID}_audit`
+							}
+						}]
+					}
+				}
+			);
+			const jsonStudentsVDeptCourse = await studentsVDeptCourse.json();
+			const result = [];
+			for (const obj of jsonStudentsVDeptCourse.result) {
+				result.push({
+					[`${selectedID}_id`]: obj[`${selectedID}_id`],
+					"totalRegistrations": Number(obj["passSum"]) + Number(obj["failSum"]) + Number(obj["auditSum"])
+				});
+			}
+			if (chartRefs.studentsVDeptCourse.current) {
+				const ctx = chartRefs.studentsVDeptCourse.current.getContext('2d');
+
+				if (chartInstances.studentsVDeptCourse.current) {
+					chartInstances.studentsVDeptCourse.current.destroy();
+				}
+
+				chartInstances.studentsVDeptCourse.current = createGraph("bar", ctx, result,
+					`${selectedID}_id`, "totalRegistrations", `Total Registrations across ${selectedDept.toUpperCase()} Courses`);
+			}
+		} catch (err) {
+			message.error(err.toString());
+		}
+	}
+
+	const createYearsVSectionsDeptChart = async () => {
+		try {
+			const yearsVSectionsDept = await getResponse(
+				{
+					"WHERE": {
+						"IS": {
+							[`${selectedID}_dept`]: selectedDept
+						}
+					},
+					"OPTIONS": {
+						"COLUMNS": [`${selectedID}_year`, "overallAvg"],
+						"ORDER": `${selectedID}_year`
+					},
+					"TRANSFORMATIONS": {
+						"GROUP": [`${selectedID}_year`],
+						"APPLY": [{
+							"overallAvg": {
+								"AVG": `${selectedID}_avg`
+							}
+						}]
+					}
+				}
+			);
+			const jsonYearsVSectionsDept = await yearsVSectionsDept.json();
+			if (chartRefs.avgVYearDept.current) {
+				const ctx = chartRefs.avgVYearDept.current.getContext('2d');
+
+				if (chartInstances.avgVYearDept.current) {
+					chartInstances.avgVYearDept.current.destroy();
+				}
+
+				chartInstances.avgVYearDept.current = createGraph("line", ctx, jsonYearsVSectionsDept.result,
+					`${selectedID}_year`, "overallAvg", `${selectedDept.toUpperCase()} Average Across The Years`);
+			}
+		} catch (err) {
+			message.error(err.toString());
+		}
+	}
 
 	const createSectionsVCoursesChart = async () => {
 		try {
@@ -277,7 +380,7 @@ function Graphs({selectedID}) {
 			chartInstances.studentsVDept.current.destroy();
 		}
 		chartInstances.studentsVDept.current = createGraph("bar", ctx, data,
-			`${selectedID}_dept`, "totalRegistrations", "Total Registrations Across Departments");
+			`${selectedID}_dept`, "totalRegistrations", "Total Registrations Across Departments", handleDeptClick);
 	};
 
 	const handleNext = () => {
@@ -301,7 +404,13 @@ function Graphs({selectedID}) {
 					<div style={{width: '100%', padding: '0 40px'}}>
 						{graphs.map((graph, i) => (
 							<div key={graph} style={{display: activeGraphIndex === i ? 'block' : 'none'}}>
-								{i === 0 && selectedDept && <canvas ref={chartRefs.sectionsVCourses}/>}
+								{selectedDept && (
+									<>
+										{i === 0 && <canvas ref={chartRefs.sectionsVCourses}/>}
+										{i === 1 && <canvas ref={chartRefs.avgVYearDept}/>}
+										{i === 2 && <canvas ref={chartRefs.studentsVDeptCourse}/>}
+									</>
+								)}
 								<canvas ref={chartRefs[graph]} />
 							</div>
 						))}
