@@ -1,35 +1,33 @@
 import {useEffect, useRef, useState} from 'react';
 import {Chart} from 'chart.js/auto';
-import {Card, Space, Button, message} from 'antd';
-import {LeftOutlined, RightOutlined} from '@ant-design/icons';
+import {Card, Space, Button, message, Tag} from 'antd';
+import {CloseCircleOutlined, LeftOutlined, RightOutlined} from '@ant-design/icons';
 import PropTypes from "prop-types";
 
 function Graphs({selectedID}) {
 	const [selectedDept, setSelectedDept] = useState(null);
+	const [selectedCourse, setSelectedCourse] = useState(null);
+	const [selectedYear, setSelectedYear] = useState(null);
 	const [activeGraphIndex, setActiveGraphIndex] = useState(0);
 
 	const chartRefs = {
 		coursesVDept: useRef(null),
 		studentsVDept: useRef(null),
 		avgVYear: useRef(null),
-		sectionsVCourses: useRef(null),
-		avgVYearDept: useRef(null),
-		studentsVDeptCourse: useRef(null)
 	};
 
 	const chartInstances = {
 		coursesVDept: useRef(null),
 		studentsVDept: useRef(null),
 		avgVYear: useRef(null),
-		sectionsVCourses: useRef(null),
-		avgVYearDept: useRef(null),
-		studentsVDeptCourse: useRef(null)
 	};
 
 	const graphs = ["coursesVDept", "avgVYear", "studentsVDept"];
 
 	useEffect(() => {
 		setSelectedDept(null);
+		setSelectedCourse(null);
+		setSelectedYear(null);
 	}, [selectedID]);
 
 	useEffect(() => {
@@ -45,7 +43,7 @@ function Graphs({selectedID}) {
 				}
 			});
 		};
-	}, [selectedID, selectedDept]);
+	}, [selectedID, selectedDept, selectedCourse, selectedYear]);
 
 	const getResponse = async function(query) {
 		return await fetch("http://localhost:4321/query", {
@@ -57,235 +55,304 @@ function Graphs({selectedID}) {
 		});
 	};
 
+	const coursesVDeptGraph = async function (where,
+											  colKey,
+											  applyKey,
+											  title) {
+		const coursesVDeptResponse = await getResponse({
+			"WHERE": where,
+			"OPTIONS": {
+				"COLUMNS": [`${selectedID}_${colKey}`, "count"],
+				"ORDER": `${selectedID}_${colKey}`
+			},
+			"TRANSFORMATIONS": {
+				"GROUP": [`${selectedID}_${colKey}`],
+				"APPLY": [{
+					"count": {
+						"COUNT": `${selectedID}_${applyKey}`
+					}
+				}]
+			}
+		});
+		const jsonCoursesVDeptResponse = await coursesVDeptResponse.json();
+		if (!coursesVDeptResponse.ok) {
+			message.error("Something went wrong while fetching data to display graphs");
+		} else {
+			const ctx = chartRefs.coursesVDept.current.getContext('2d');
+			if (chartInstances.coursesVDept.current) {
+				chartInstances.coursesVDept.current.destroy();
+			}
+			chartInstances.coursesVDept.current = createGraph("bar", ctx, jsonCoursesVDeptResponse.result,
+				`${selectedID}_${colKey}`, "count", title, "coursesVDept");
+		}
+	}
+
+	const avgVYearGraph = async function (where,
+										  colKey,
+										  title,
+										  type) {
+		const avgVYearResponse = await getResponse({
+			"WHERE": where,
+			"OPTIONS": {
+				"COLUMNS": [`${selectedID}_${colKey}`, "avg"],
+				"ORDER": `${selectedID}_${colKey}`
+			},
+			"TRANSFORMATIONS": {
+				"GROUP": [`${selectedID}_${colKey}`],
+				"APPLY": [{
+					"avg": {
+						"AVG": `${selectedID}_avg`
+					}
+				}]
+			}
+		});
+		const jsonAvgVYearResponse = await avgVYearResponse.json();
+		if (!avgVYearResponse.ok) {
+			message.error("Something went wrong while fetching data to display graphs");
+		} else {
+			const ctx = chartRefs.avgVYear.current.getContext('2d');
+			if (chartInstances.avgVYear.current) {
+				chartInstances.avgVYear.current.destroy();
+			}
+			chartInstances.avgVYear.current = createGraph(type, ctx, jsonAvgVYearResponse.result,
+				`${selectedID}_${colKey}`, "avg", title, "avgVYear");
+		}
+	}
+
+	const studentsVDeptGraph = async function (where,
+											   colKey,
+											   title) {
+		const studentsVDeptResponse = await getResponse({
+			"WHERE": where,
+			"OPTIONS": {
+				"COLUMNS": [`${selectedID}_${colKey}`, "passSum", "failSum", "auditSum"],
+				"ORDER": `${selectedID}_${colKey}`
+			},
+			"TRANSFORMATIONS": {
+				"GROUP": [`${selectedID}_${colKey}`],
+				"APPLY": [{
+					"passSum": {
+						"SUM": `${selectedID}_pass`
+					}
+				}, {
+					"failSum": {
+						"SUM": `${selectedID}_fail`
+					}
+				}, {
+					"auditSum": {
+						"SUM": `${selectedID}_audit`
+					}
+				}]
+			}
+		});
+		const jsonStudentsVDeptResponse = await studentsVDeptResponse.json();
+		const result = [];
+		for (const obj of jsonStudentsVDeptResponse.result) {
+			result.push({
+				[`${selectedID}_${colKey}`]: obj[`${selectedID}_${colKey}`],
+				"totalRegistrations": Number(obj["passSum"]) + Number(obj["failSum"]) + Number(obj["auditSum"])
+			});
+		}
+		if (!studentsVDeptResponse.ok) {
+			message.error("Something went wrong while fetching data to display graphs");
+		} else {
+			const ctx = chartRefs.studentsVDept.current.getContext('2d');
+			if (chartInstances.studentsVDept.current) {
+				chartInstances.studentsVDept.current.destroy();
+			}
+			chartInstances.studentsVDept.current = createGraph("bar", ctx, result,
+				`${selectedID}_${colKey}`, "totalRegistrations", title, "studentsVDept");
+		}
+	}
+
 	const fetchDataAndCreateGraph = async () => {
 		try {
-			const coursesVDeptResponse = await getResponse({
-				"WHERE": {},
-				"OPTIONS": {
-					"COLUMNS": [`${selectedID}_dept`, "idCount"],
-					"ORDER": `${selectedID}_dept`
-				},
-				"TRANSFORMATIONS": {
-					"GROUP": [`${selectedID}_dept`],
-					"APPLY": [{
-						"idCount": {
-							"COUNT": `${selectedID}_id`
+			if (selectedDept && selectedYear && selectedCourse) {
+				const where = {
+					"AND": [
+						{
+							"IS": {
+								[`${selectedID}_dept`]: selectedDept
+							}
+						},
+						{
+							"EQ": {
+								[`${selectedID}_year`]: selectedYear
+							}
+						},
+						{
+							"IS": {
+								[`${selectedID}_id`]: selectedCourse
+							}
 						}
-					}]
+					]
+				};
+				await coursesVDeptGraph(
+					where,
+					"instructor",
+					"uuid",
+					`Number of Sections per ${selectedDept.toUpperCase()} ${selectedCourse} Instructor in ${selectedYear}`
+				);
+				await avgVYearGraph(
+					where,
+					"instructor",
+					`Overall Average Per ${selectedDept.toUpperCase()} ${selectedCourse} Instructor in ${selectedYear}`,
+					"bar"
+				);
+				await studentsVDeptGraph(
+					where,
+					"instructor",
+					`Number of Registrations Per ${selectedDept.toUpperCase()} ${selectedCourse} Instructor in ${selectedYear}`,
+				);
+			} else if (selectedDept && selectedYear) {
+				const where = {
+					"AND": [
+						{
+							"IS": {
+								[`${selectedID}_dept`]: selectedDept
+							}
+						},
+						{
+							"EQ": {
+								[`${selectedID}_year`]: selectedYear
+							}
+						}
+					]
+				};
+				await coursesVDeptGraph(
+					where,
+					"id",
+					"uuid",
+					`Number of Sections Per ${selectedDept.toUpperCase()} Course in ${selectedYear}`
+				);
+				await avgVYearGraph(
+					where,
+					"id",
+					`Overall Average Per ${selectedDept.toUpperCase()} Course in ${selectedYear}`,
+					"bar"
+				);
+				await studentsVDeptGraph(
+					where,
+					"id",
+					`Number of Registrations Per ${selectedDept.toUpperCase()} Course in ${selectedYear}`
+				);
+			} else if (selectedDept && selectedCourse) {
+				const where = {
+					"AND": [
+						{
+							"IS": {
+								[`${selectedID}_dept`]: selectedDept
+							}
+						},
+						{
+							"IS": {
+								[`${selectedID}_id`]: selectedCourse
+							}
+						}
+					]
+				};
+				await coursesVDeptGraph(
+					where,
+					"instructor",
+					"uuid",
+					`Number of Sections Per ${selectedDept.toUpperCase()} ${selectedCourse} Instructor`
+				);
+				await avgVYearGraph(
+					where,
+					"year",
+					`Yearly Trend of Overall Average for ${selectedDept.toUpperCase()} ${selectedCourse}`,
+					"line"
+				);
+				await studentsVDeptGraph(
+					where,
+					"instructor",
+					`Number of Registrations Per ${selectedDept.toUpperCase()} ${selectedCourse} Instructor`
+				);
+			} else if (selectedDept) {
+				const where = {
+					"AND": [
+						{
+							"IS": {
+								[`${selectedID}_dept`]: selectedDept
+							}
+						}
+					]
 				}
-			});
-			const jsonCoursesVDeptResponse = await coursesVDeptResponse.json();
-
-			const avgVYearResponse = await getResponse({
-				"WHERE": {},
-				"OPTIONS": {
-					"COLUMNS": [`${selectedID}_year`, "overallAvg"],
-					"ORDER": `${selectedID}_year`
-				},
-				"TRANSFORMATIONS": {
-					"GROUP": [`${selectedID}_year`],
-					"APPLY": [{
-						"overallAvg": {
-							"AVG": `${selectedID}_avg`
+				await coursesVDeptGraph(
+					where,
+					"id",
+					"uuid",
+					`Number of Sections Per ${selectedDept.toUpperCase()} Course`
+				);
+				await avgVYearGraph(
+					where,
+					"year",
+					`Yearly Trend of Overall Average for ${selectedDept.toUpperCase()} Courses`,
+					"line"
+				);
+				await studentsVDeptGraph(
+					where,
+					"id",
+					`Number of Registrations Per ${selectedDept.toUpperCase()} Course`
+				);
+			} else if (selectedYear) {
+				const where = {
+					"AND": [
+						{
+							"EQ": {
+								[`${selectedID}_year`]: selectedYear
+							}
 						}
-					}]
-				}
-			});
-
-			const jsonAvgVYearResponse = await avgVYearResponse.json();
-
-			const studentsVDeptResponse = await getResponse({
-				"WHERE": {},
-				"OPTIONS": {
-					"COLUMNS": [`${selectedID}_dept`, "passSum", "failSum", "auditSum"],
-					"ORDER": `${selectedID}_dept`
-				},
-				"TRANSFORMATIONS": {
-					"GROUP": [`${selectedID}_dept`],
-					"APPLY": [{
-						"passSum": {
-							"SUM": `${selectedID}_pass`
-						}
-					}, {
-						"failSum": {
-							"SUM": `${selectedID}_fail`
-						}
-					}, {
-						"auditSum": {
-							"SUM": `${selectedID}_audit`
-						}
-					}]
-				}
-			});
-			const jsonStudentsVDeptResponse = await studentsVDeptResponse.json();
-
-			if (!coursesVDeptResponse.ok || !studentsVDeptResponse.ok || !avgVYearResponse.ok) {
-				message.error("Something went wrong while fetching data to display graphs");
+					]
+				};
+				await coursesVDeptGraph(
+					where,
+					"dept",
+					"id",
+					`Number of Courses Per Department in ${selectedYear}`
+				);
+				await avgVYearGraph(
+					where,
+					"dept",
+					`Overall Average Per Department in ${selectedYear}`,
+					"line"
+				);
+				await studentsVDeptGraph(
+					where,
+					"dept",
+					`Number of Registrations Per Department in ${selectedYear}`
+				);
 			} else {
-				if (selectedDept) {
-					await createSectionsVCoursesChart();
-				}
-				createCoursesVDeptChart(jsonCoursesVDeptResponse.result);
-				const result = [];
-				for (const obj of jsonStudentsVDeptResponse.result) {
-					result.push({
-						[`${selectedID}_dept`]: obj[`${selectedID}_dept`],
-						"totalRegistrations": Number(obj["passSum"]) + Number(obj["failSum"]) + Number(obj["auditSum"])
-					});
-				}
-				if (selectedDept) {
-					await createYearsVSectionsDeptChart();
-				}
-				createAvgVYearChart(jsonAvgVYearResponse.result);
-				if (selectedDept) {
-					await createStudentsVDeptCourseChart();
-				}
-				createStudentsVDeptGraph(result);
+				await coursesVDeptGraph(
+					{},
+					"dept",
+					"id",
+					`Number of Courses Per Department`
+				);
+				await avgVYearGraph(
+					{},
+					"year",
+					`Yearly Trend of Overall Average`,
+					"line"
+				);
+				await studentsVDeptGraph(
+					{},
+					"dept",
+					`Number of Registrations Per Department`
+				)
 			}
 		} catch (err) {
 			message.error(err.toString());
 		}
 	};
 
-	const createStudentsVDeptCourseChart = async () => {
-		try {
-			const studentsVDeptCourse = await getResponse(
-				{
-					"WHERE": {
-						"IS": {
-							[`${selectedID}_dept`]: selectedDept
-						}
-					},
-					"OPTIONS": {
-						"COLUMNS": [`${selectedID}_id`, "passSum", "failSum", "auditSum"],
-						"ORDER": `${selectedID}_id`
-					},
-					"TRANSFORMATIONS": {
-						"GROUP": [`${selectedID}_id`],
-						"APPLY": [{
-							"passSum": {
-								"SUM": `${selectedID}_pass`
-							}
-						}, {
-							"failSum": {
-								"SUM": `${selectedID}_fail`
-							}
-						}, {
-							"auditSum": {
-								"SUM": `${selectedID}_audit`
-							}
-						}]
-					}
-				}
-			);
-			const jsonStudentsVDeptCourse = await studentsVDeptCourse.json();
-			const result = [];
-			for (const obj of jsonStudentsVDeptCourse.result) {
-				result.push({
-					[`${selectedID}_id`]: obj[`${selectedID}_id`],
-					"totalRegistrations": Number(obj["passSum"]) + Number(obj["failSum"]) + Number(obj["auditSum"])
-				});
-			}
-			if (chartRefs.studentsVDeptCourse.current) {
-				const ctx = chartRefs.studentsVDeptCourse.current.getContext('2d');
+	const abbreviateLabel = (label) => label.length > 10 ? label.slice(0, 10) + "..." : label;
 
-				if (chartInstances.studentsVDeptCourse.current) {
-					chartInstances.studentsVDeptCourse.current.destroy();
-				}
-
-				chartInstances.studentsVDeptCourse.current = createGraph("bar", ctx, result,
-					`${selectedID}_id`, "totalRegistrations", `Total Registrations across ${selectedDept.toUpperCase()} Courses`);
-			}
-		} catch (err) {
-			message.error(err.toString());
-		}
-	}
-
-	const createYearsVSectionsDeptChart = async () => {
-		try {
-			const yearsVSectionsDept = await getResponse(
-				{
-					"WHERE": {
-						"IS": {
-							[`${selectedID}_dept`]: selectedDept
-						}
-					},
-					"OPTIONS": {
-						"COLUMNS": [`${selectedID}_year`, "overallAvg"],
-						"ORDER": `${selectedID}_year`
-					},
-					"TRANSFORMATIONS": {
-						"GROUP": [`${selectedID}_year`],
-						"APPLY": [{
-							"overallAvg": {
-								"AVG": `${selectedID}_avg`
-							}
-						}]
-					}
-				}
-			);
-			const jsonYearsVSectionsDept = await yearsVSectionsDept.json();
-			if (chartRefs.avgVYearDept.current) {
-				const ctx = chartRefs.avgVYearDept.current.getContext('2d');
-
-				if (chartInstances.avgVYearDept.current) {
-					chartInstances.avgVYearDept.current.destroy();
-				}
-
-				chartInstances.avgVYearDept.current = createGraph("line", ctx, jsonYearsVSectionsDept.result,
-					`${selectedID}_year`, "overallAvg", `${selectedDept.toUpperCase()} Average Across The Years`);
-			}
-		} catch (err) {
-			message.error(err.toString());
-		}
-	}
-
-	const createSectionsVCoursesChart = async () => {
-		try {
-			const sectionsVCourseResponse = await getResponse(
-				{
-					"WHERE": {
-						"IS": {
-							[`${selectedID}_dept`]: selectedDept
-						}
-					},
-					"OPTIONS": {
-						"COLUMNS": [`${selectedID}_id`, "countUUID"],
-						"ORDER": `${selectedID}_id`
-					},
-					"TRANSFORMATIONS": {
-						"GROUP": [`${selectedID}_id`],
-						"APPLY": [
-							{
-								"countUUID": {
-									"COUNT": `${selectedID}_uuid`
-								}
-							}
-						]
-					}
-				}
-			)
-			const jsonSectionsVCoursesResponse = await sectionsVCourseResponse.json();
-			if (chartRefs.sectionsVCourses.current) {
-				const ctx = chartRefs.sectionsVCourses.current.getContext('2d');
-
-				if (chartInstances.sectionsVCourses.current) {
-					chartInstances.sectionsVCourses.current.destroy();
-				}
-
-				chartInstances.sectionsVCourses.current = createGraph("bar", ctx, jsonSectionsVCoursesResponse.result,
-					`${selectedID}_id`, "countUUID", `Number Of Sections Across ${selectedDept.toUpperCase()} courses`);
-			}
-		} catch (err) {
-			message.error(err.toString());
-		}
-	}
-
-	const createGraph = (type, ctx, data, x, y, title, onClick = null) => {
+	const createGraph = (type, ctx, data, x, y, title, graphID) => {
 		return new Chart(ctx, {
 			type: type,
 			data: {
-				labels: data.map(d => d[x]),
+				labels: data.map(d => abbreviateLabel(d[x])),
 				datasets: [{
 					data: data.map(d => d[y]),
 					backgroundColor: [
@@ -310,7 +377,7 @@ function Graphs({selectedID}) {
 				}]
 			},
 			options: {
-				onClick: onClick,
+				onClick: handleGraphClick(graphID),
 				plugins: {
 					title: {
 						display: true,
@@ -320,17 +387,12 @@ function Graphs({selectedID}) {
 							weight: "bold"
 						},
 						padding: {
-							top: 30,
-							bottom: 50
+							top: 10,
+							bottom: 40
 						}
 					},
 					legend: {
 						display: false
-					}
-				},
-				layout: {
-					padding: {
-						bottom: 30
 					}
 				},
 				scales: {
@@ -339,7 +401,7 @@ function Graphs({selectedID}) {
 							font: {
 								size: 14
 							}
-						}
+						},
 					},
 					y: {
 						beginAtZero: type === "bar"
@@ -349,38 +411,25 @@ function Graphs({selectedID}) {
 		});
 	};
 
-	const handleDeptClick = (event, elements) => {
+	const handleGraphClick = (graphID) => (event, elements) => {
 		if (elements.length > 0) {
-			const clickedDept = event.chart.data.labels[elements[0].index];
-			setSelectedDept(clickedDept);
+			const clicked = event.chart.data.labels[elements[0].index];
+			if (graphID === "avgVYear") {
+				if (!selectedYear) {
+					setSelectedYear(clicked);
+				} else if (!selectedDept && !selectedCourse) {
+					setSelectedDept(clicked);
+				} else if (selectedDept && !selectedCourse) {
+					setSelectedCourse(clicked);
+				}
+			} else if (graphID === "coursesVDept" || graphID === "studentsVDept") {
+				if (!selectedDept && !selectedCourse) {
+					setSelectedDept(clicked);
+				} else if (selectedDept && !selectedCourse) {
+					setSelectedCourse(clicked);
+				}y
+			}
 		}
-	};
-
-	const createAvgVYearChart = (data) => {
-		const ctx = chartRefs.avgVYear.current.getContext('2d');
-		if (chartInstances.avgVYear.current) {
-			chartInstances.avgVYear.current.destroy();
-		}
-		chartInstances.avgVYear.current = createGraph("line", ctx, data,
-			`${selectedID}_year`, "overallAvg", "Overall Average Trend Across The Years");
-	};
-
-	const createCoursesVDeptChart = (data) => {
-		const ctx = chartRefs.coursesVDept.current.getContext('2d');
-		if (chartInstances.coursesVDept.current) {
-			chartInstances.coursesVDept.current.destroy();
-		}
-		chartInstances.coursesVDept.current = createGraph("bar", ctx, data,
-			`${selectedID}_dept`, "idCount", "Number Of Courses Across Departments", handleDeptClick);
-	};
-
-	const createStudentsVDeptGraph = (data) => {
-		const ctx = chartRefs.studentsVDept.current.getContext('2d');
-		if (chartInstances.studentsVDept.current) {
-			chartInstances.studentsVDept.current.destroy();
-		}
-		chartInstances.studentsVDept.current = createGraph("bar", ctx, data,
-			`${selectedID}_dept`, "totalRegistrations", "Total Registrations Across Departments", handleDeptClick);
 	};
 
 	const handleNext = () => {
@@ -391,33 +440,73 @@ function Graphs({selectedID}) {
 		setActiveGraphIndex((prev) => (prev - 1 + graphs.length) % graphs.length);
 	};
 
+	const clearDept = () => {
+		setSelectedCourse(null);
+		setSelectedDept(null);
+	}
+
+	const clearCourse = () => {
+		setSelectedCourse(null);
+	}
+
+	const clearYear = () => {
+		setSelectedYear(null);
+	}
+
 
 	return (
 		<Space direction="vertical" size={32} style={{width: '100%', display: 'flex'}}>
 			<Card>
+				<div className="flex items-center gap-2 mb-4">
+					{selectedDept && (
+						<Tag
+							color="blue"
+							closable
+							onClose={clearDept}
+							closeIcon={<CloseCircleOutlined/>}
+						>
+							{selectedDept.toUpperCase()}
+						</Tag>
+					)}
+
+					{selectedCourse && (
+						<Tag
+							color="green"
+							closable
+							onClose={clearCourse}
+							closeIcon={<CloseCircleOutlined/>}
+						>
+							{selectedCourse.toUpperCase()}
+						</Tag>
+					)}
+
+					{selectedYear && (
+						<Tag
+							color="purple"
+							closable
+							onClose={clearYear}
+							closeIcon={<CloseCircleOutlined/>}
+						>
+							{selectedYear}
+						</Tag>
+					)}
+				</div>
 				<div style={{display: 'flex', alignItems: 'center', minHeight: '400px', position: 'relative'}}>
 					<Button
 						type="primary"
-						icon={<LeftOutlined />}
+						icon={<LeftOutlined/>}
 						onClick={handlePrevious}
 					/>
 					<div style={{width: '100%', padding: '0 40px'}}>
 						{graphs.map((graph, i) => (
 							<div key={graph} style={{display: activeGraphIndex === i ? 'block' : 'none'}}>
-								{selectedDept && (
-									<>
-										{i === 0 && <canvas ref={chartRefs.sectionsVCourses}/>}
-										{i === 1 && <canvas ref={chartRefs.avgVYearDept}/>}
-										{i === 2 && <canvas ref={chartRefs.studentsVDeptCourse}/>}
-									</>
-								)}
-								<canvas ref={chartRefs[graph]} />
+								<canvas ref={chartRefs[graph]}/>
 							</div>
 						))}
 					</div>
 					<Button
 						type="primary"
-						icon={<RightOutlined />}
+						icon={<RightOutlined/>}
 						onClick={handleNext}
 					/>
 				</div>
