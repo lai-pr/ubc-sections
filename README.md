@@ -1,7 +1,5 @@
 # UBC Sections
 
-Project Demo Link: https://drive.google.com/file/d/1jbE3PaI06iFknlQ4Vcomc9vZgNHZq8lW/view?usp=sharing
-
 This repository contains starter code for the class project.
 Please keep your repository private.
 
